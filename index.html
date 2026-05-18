@@ -320,6 +320,7 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
 /* ---- Leaflet tooltip ---- */
 .lf-tip{background:#fff!important;border:none!important;border-top:2px solid var(--green)!important;border-radius:5px!important;padding:2px 7px!important;font-size:9px!important;font-weight:700!important;color:#1A2B3C!important;font-family:'Open Sans',sans-serif!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important;white-space:nowrap!important}
 .lf-tip::before{display:none!important}
+.lf-tip-heberg{border-top-color:#6B00C2!important}
 
 /* ---- SCROLLBAR ---- */
 ::-webkit-scrollbar{width:4px}
@@ -528,6 +529,16 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
           <button class="filter-btn" data-filter="nature"     onclick="filterPlaces('nature')">🌿 Nature</button>
           <button class="filter-btn" data-filter="gastronomie"onclick="filterPlaces('gastronomie')">🍽 Gastro</button>
         </div>
+        <!-- Toggle hébergements sur carte -->
+        <div style="display:flex;gap:5px;margin-bottom:.6rem;flex-wrap:wrap">
+          <button id="heberg-map-toggle" class="filter-btn" onclick="toggleHebergMap(!showHebergOnMap)" style="border-color:rgba(255,255,255,.5)">🏨 Hébergements</button>
+          <select id="heberg-type-filter" onchange="filterHebergMap(this.value)" style="display:none;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.3);color:#fff;font-size:.68rem;padding:3px 6px;border-radius:12px;outline:none;cursor:pointer;font-family:'Open Sans',sans-serif">
+            <option value="all">Tous types</option>
+            <option value="hotel">🏨 Hôtels</option>
+            <option value="gite">🏡 Gîtes</option>
+            <option value="airbnb">🛋 Airbnb</option>
+          </select>
+        </div>
         <div class="search-box">
           <span style="opacity:.5">🔍</span>
           <input type="text" id="search-input" placeholder="Rechercher un lieu..." oninput="searchPlaces()">
@@ -556,7 +567,11 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
         <div class="legend-item"><span class="legend-pin" style="background:#0050A4">C</span>Culture</div>
         <div class="legend-item"><span class="legend-pin" style="background:#F5A623">H</span>Histoire</div>
         <div class="legend-item"><span class="legend-pin" style="background:#94C11F">N</span>Nature</div>
-        <div class="legend-item"><span class="legend-pin" style="background:#E53030">G</span>Gastronomie</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#E53030">G</span>Gastro</div>
+        <div style="height:1px;background:#EEF2F7;margin:5px 0"></div>
+        <div class="legend-item"><span class="legend-pin" style="background:#6B00C2;border-radius:3px;transform:rotate(45deg);width:10px;height:10px;flex-shrink:0"></span>Hôtels</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#007A3D;border-radius:3px;transform:rotate(45deg);width:10px;height:10px;flex-shrink:0"></span>Gîtes</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#C2006B;border-radius:3px;transform:rotate(45deg);width:10px;height:10px;flex-shrink:0"></span>Airbnb</div>
       </div>
     </div>
   </div>
@@ -802,8 +817,31 @@ const places=[
   {id:23,name:"Estaminet Chez La Vieille",    cat:"gastronomie",icon:"🍽",desc:"Estaminet typiquement flamand, carbonnade, potjevleesch et bières régionales",  city:"Lille",              prix:"Gratuit",duree:"1h30",    lat:50.6326,lng:3.0631, price:0,  web:"https://www.chezlavieille.fr"},
   {id:24,name:"Chocolaterie Méert",           cat:"gastronomie",icon:"🍫",desc:"Maison fondée en 1761, gaufres fourrées à la vanille de Madagascar",           city:"Lille",              prix:"Gratuit",duree:"45min",   lat:50.6369,lng:3.0651, price:0,  web:"https://www.meert.fr"},
 ];
-const CAT_COLORS={culture:"#0050A4",histoire:"#F5A623",nature:"#94C11F",gastronomie:"#E53030"};
-const CAT_LETTERS={culture:"C",histoire:"H",nature:"N",gastronomie:"G"};
+const CAT_COLORS={culture:"#0050A4",histoire:"#F5A623",nature:"#94C11F",gastronomie:"#E53030",hotel:"#6B00C2",gite:"#007A3D",airbnb:"#C2006B"};
+const CAT_LETTERS={culture:"C",histoire:"H",nature:"N",gastronomie:"G",hotel:"★",gite:"G",airbnb:"A"};
+
+/* Coordonnées GPS des hébergements (pour la carte) */
+const hebergCoords={
+  1:{lat:50.6330,lng:3.0701}, // Hermitage Gantois – Lille
+  2:{lat:50.5201,lng:1.5890}, // Hôtel du Moulin – Le Touquet
+  3:{lat:49.4152,lng:2.8236}, // Auberge du Moulin – Compiègne
+  4:{lat:50.2919,lng:2.7781}, // Grand Hôtel Univers – Arras
+  5:{lat:48.3550,lng:2.4040}, // Château de Belesbat – Boutigny
+  6:{lat:50.6390,lng:3.0740}, // Best Western Euralille – Lille
+  7:{lat:50.2537,lng:1.8823}, // Ferme du Moulin Vert – Crécy
+  8:{lat:50.7618,lng:1.6076}, // Chambre d'hôtes – Wimereux
+  9:{lat:49.1935,lng:2.4844}, // Logis des Cèdres – Chantilly
+  10:{lat:50.1883,lng:1.6381},// Gîte de la Baie – Saint-Valery
+  11:{lat:50.4642,lng:1.7702},// Maison des Peintres – Montreuil
+  12:{lat:50.6285,lng:3.0726},// Loft Fives – Lille
+  13:{lat:49.3754,lng:2.8960},// Cabane arbres – Forêt Compiègne
+  14:{lat:50.8693,lng:1.5797},// Villa Cap Gris-Nez
+  15:{lat:50.2919,lng:2.7781},// Appartement Grand'Place – Arras
+  16:{lat:50.2150,lng:1.6267},// Maison pêcheur – Le Crotoy
+};
+
+let hebergMarkers={};
+let showHebergOnMap=false;
 
 let cart={},selectedDate=null;
 let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
@@ -826,15 +864,76 @@ function initMap(){
     const letter=CAT_LETTERS[p.cat]||"?";
     const short=p.name.length>16?p.name.slice(0,16)+"…":p.name;
     const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36"><path d="M14 0C6.3 0 0 6.3 0 14c0 8 14 22 14 22s14-14 14-22C28 6.3 21.7 0 14 0z" fill="${col}" stroke="white" stroke-width="2"/><text x="14" y="15" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="Arial,sans-serif" font-weight="bold" fill="white">${letter}</text></svg>`;
-    const icon=L.icon({
-      iconUrl:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),
-      iconSize:[28,36],iconAnchor:[14,36],popupAnchor:[0,-38]
-    });
+    const icon=L.icon({iconUrl:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),iconSize:[28,36],iconAnchor:[14,36],popupAnchor:[0,-38]});
     leafMarkers[p.id]=L.marker([p.lat,p.lng],{icon,title:p.name})
       .addTo(leafMap)
       .bindTooltip(short,{permanent:true,direction:'bottom',offset:[0,4],className:'lf-tip',opacity:1})
       .on('click',()=>selectPlace(p.id));
   });
+
+  /* Marqueurs hébergements — forme diamant, masqués par défaut */
+  hebergements.forEach(h=>{
+    const coords=hebergCoords[h.id];
+    if(!coords)return;
+    const col=CAT_COLORS[h.type]||"#6B00C2";
+    const letter=CAT_LETTERS[h.type]||"H";
+    // Forme diamant (carré tourné 45°) pour distinguer des lieux touristiques
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28"><rect x="4" y="4" width="20" height="20" rx="4" fill="${col}" stroke="white" stroke-width="2" transform="rotate(45 14 14)"/><text x="14" y="15" text-anchor="middle" dominant-baseline="central" font-size="11" font-family="Arial,sans-serif" font-weight="bold" fill="white">${letter}</text></svg>`;
+    const icon=L.icon({iconUrl:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),iconSize:[28,28],iconAnchor:[14,14]});
+    const short=h.name.length>16?h.name.slice(0,16)+"…":h.name;
+    const m=L.marker([coords.lat,coords.lng],{icon,title:h.name})
+      .bindTooltip(`🏠 ${short}`,{permanent:true,direction:'bottom',offset:[0,6],className:'lf-tip lf-tip-heberg',opacity:1})
+      .on('click',()=>selectHeberg(h.id));
+    hebergMarkers[h.id]=m;
+    // Ne pas ajouter à la carte par défaut
+  });
+}
+
+function toggleHebergMap(show){
+  showHebergOnMap=show;
+  const typeFilter=document.getElementById("heberg-type-filter");
+  const currentType=typeFilter?typeFilter.value:"all";
+  hebergements.forEach(h=>{
+    const m=hebergMarkers[h.id]; if(!m)return;
+    const vis=show&&(currentType==="all"||h.type===currentType);
+    if(vis){ if(!leafMap.hasLayer(m)) m.addTo(leafMap); }
+    else   { if(leafMap.hasLayer(m))  m.remove(); }
+  });
+  const btn=document.getElementById("heberg-map-toggle");
+  if(btn){btn.classList.toggle("active",show);btn.textContent=show?"🏨 Hébergements ✓":"🏨 Hébergements";}
+  if(typeFilter) typeFilter.style.display=show?"inline-block":"none";
+}
+
+function filterHebergMap(type){
+  // Filtrer les marqueurs hébergements sur la carte par type
+  hebergements.forEach(h=>{
+    const m=hebergMarkers[h.id]; if(!m)return;
+    const vis=showHebergOnMap&&(type==="all"||h.type===type);
+    if(vis){ if(!leafMap.hasLayer(m)) m.addTo(leafMap); }
+    else   { if(leafMap.hasLayer(m))  m.remove(); }
+  });
+}
+
+function selectHeberg(id){
+  const h=hebergements.find(x=>x.id===id); if(!h)return;
+  const coords=hebergCoords[id]; if(!coords)return;
+  if(leafMap) leafMap.flyTo([coords.lat,coords.lng],14,{duration:1});
+  const typeLabel={hotel:"Hôtel",gite:"Gîte / Ch. d'hôtes",airbnb:"Airbnb / Location"};
+  document.getElementById("dp-title").textContent=h.name;
+  document.getElementById("dp-subtitle").textContent=`🏠 ${h.city} · ${h.desc}`;
+  document.getElementById("dp-stats").innerHTML=`
+    <div class="detail-stat"><div class="val">${h.prix}</div><div class="lbl">/ nuit</div></div>
+    <div class="detail-stat"><div class="val">${typeLabel[h.type]}</div><div class="lbl">Type</div></div>
+    <div class="detail-stat"><div class="val">${h.city}</div><div class="lbl">Ville</div></div>`;
+  const webBtn=document.getElementById("dp-web");
+  if(webBtn){webBtn.href=h.web;webBtn.style.display="flex";webBtn.querySelector(".web-domain").textContent=h.web.replace(/https?:\/\/(www\.)?/,"").split("/")[0];}
+  document.getElementById("dp-book").style.display="none";
+  // Bouton réserver hébergement
+  let bookHeberg=document.getElementById("dp-book-heberg");
+  if(!bookHeberg){bookHeberg=document.createElement("a");bookHeberg.id="dp-book-heberg";bookHeberg.target="_blank";bookHeberg.rel="noopener";bookHeberg.className="book-btn";bookHeberg.style.marginTop="8px";document.querySelector(".detail-actions").appendChild(bookHeberg);}
+  bookHeberg.href=h.booking;bookHeberg.innerHTML="📅 Réserver cet hébergement";bookHeberg.style.display="flex";
+  document.getElementById("detail-panel").classList.add("visible");
+  closeSidebar();
 }
 
 function renderPlaces(){
@@ -890,6 +989,8 @@ function selectPlace(id){
 function closeDetail(){
   document.getElementById("detail-panel").classList.remove("visible");
   selectedPlaceId=null;
+  const bh=document.getElementById("dp-book-heberg");
+  if(bh)bh.style.display="none";
   if(leafMap)leafMap.flyTo([50.28,2.80],8,{duration:1});
   renderPlaces();
 }
