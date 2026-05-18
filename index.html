@@ -122,7 +122,137 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
 .tag.hotel{background:#F0E8FF;color:#6B00C2}.tag.gite{background:#E8FFF0;color:#007A3D}.tag.airbnb{background:#FFF0F5;color:#C2006B}
 .tag.gratuit{background:#F0F8E8;color:var(--green-dk)}.tag.payant{background:#FFF3E0;color:#B06000}
 
-/* ---- PAGE HÉBERGEMENTS ---- */
+/* ---- PAGE SÉJOURS & PACKAGES ---- */
+.sejours-page{max-width:1140px;margin:0 auto;padding:2rem 1.5rem;height:calc(100vh - 60px);overflow-y:auto}
+
+/* Bandeau officiel */
+.sejours-banner{
+  background:linear-gradient(135deg,var(--blue) 0%,#0066CC 100%);
+  border-radius:var(--r);padding:1.5rem 2rem;
+  display:flex;align-items:center;justify-content:space-between;
+  gap:1.5rem;margin-bottom:2rem;flex-wrap:wrap;
+  border-left:5px solid var(--green);
+}
+.sejours-banner-text h2{font-family:'Raleway',sans-serif;font-size:1.15rem;font-weight:800;color:#fff;margin-bottom:.3rem}
+.sejours-banner-text p{font-size:.8rem;color:rgba(255,255,255,.8);line-height:1.5;max-width:520px}
+.sejours-banner-cta{
+  display:flex;align-items:center;gap:8px;padding:11px 20px;
+  background:var(--green);color:#fff;border:none;border-radius:var(--rs);
+  font-family:'Raleway',sans-serif;font-size:.85rem;font-weight:800;
+  cursor:pointer;text-decoration:none;white-space:nowrap;transition:all .2s;flex-shrink:0;
+}
+.sejours-banner-cta:hover{background:var(--green-dk)}
+
+/* Test ressourcement */
+.ressourcement-test{
+  background:var(--off);border:1.5px solid var(--lgray);border-radius:var(--r);
+  padding:1.25rem 1.5rem;margin-bottom:2rem;
+  display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;
+}
+.ressourcement-test .rt-icon{font-size:2.2rem;flex-shrink:0}
+.ressourcement-test h3{font-family:'Raleway',sans-serif;font-size:1rem;font-weight:800;color:var(--blue);margin-bottom:.25rem}
+.ressourcement-test p{font-size:.78rem;color:var(--muted);line-height:1.5}
+.rt-btn{
+  margin-left:auto;padding:9px 18px;background:var(--blue);color:#fff;
+  border:none;border-radius:var(--rs);font-family:'Raleway',sans-serif;
+  font-size:.78rem;font-weight:700;cursor:pointer;text-decoration:none;
+  white-space:nowrap;transition:all .2s;display:inline-flex;align-items:center;gap:6px;flex-shrink:0;
+}
+.rt-btn:hover{background:var(--blue-lt)}
+
+/* Filtres séjours */
+.sejours-filters{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap;align-items:center}
+.sfilter-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--mgray);background:#fff;color:var(--blue);font-size:.78rem;cursor:pointer;font-family:'Open Sans',sans-serif;font-weight:600;transition:all .2s}
+.sfilter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.sfilter-btn:hover:not(.active){border-color:var(--blue)}
+
+/* Collections */
+.sejours-section-title{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:800;color:var(--blue);margin:1.75rem 0 1rem;display:flex;align-items:center;gap:8px}
+.sejours-section-title::after{content:'';flex:1;height:2px;background:var(--lgray);border-radius:1px}
+
+.sejours-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.1rem;margin-bottom:1rem}
+
+.sejour-card{
+  background:#fff;border-radius:var(--r);overflow:hidden;
+  box-shadow:var(--s1);border:1.5px solid var(--lgray);
+  transition:all .22s;display:flex;flex-direction:column;
+  text-decoration:none;color:inherit;
+}
+.sejour-card:hover{transform:translateY(-3px);box-shadow:var(--s2);border-color:var(--green)}
+
+.sejour-card-img{
+  height:130px;display:flex;align-items:center;justify-content:center;
+  font-size:3rem;position:relative;overflow:hidden;flex-shrink:0;
+}
+.sejour-count{
+  position:absolute;bottom:8px;right:8px;
+  background:rgba(0,0,0,.55);color:#fff;
+  font-size:.65rem;font-weight:700;padding:3px 8px;
+  border-radius:10px;font-family:'Open Sans',sans-serif;
+}
+.sejour-card-body{padding:.9rem;flex:1;display:flex;flex-direction:column;gap:5px}
+.sejour-card-name{font-family:'Raleway',sans-serif;font-weight:800;font-size:.9rem;color:var(--blue);line-height:1.3}
+.sejour-card-desc{font-size:.75rem;color:var(--muted);line-height:1.5;flex:1}
+.sejour-card-tags{display:flex;gap:4px;flex-wrap:wrap;margin-top:4px}
+.sejour-tag{font-size:.63rem;padding:2px 7px;border-radius:10px;font-weight:700;background:var(--lgray);color:var(--muted)}
+.sejour-tag.amoureux{background:#FFF0F5;color:#C2006B}
+.sejour-tag.famille{background:#FFF8E8;color:#B06000}
+.sejour-tag.amis{background:#E8F0FA;color:var(--blue)}
+.sejour-tag.nature{background:#F0F8E8;color:var(--green-dk)}
+.sejour-tag.culture{background:#EEF2FF;color:#4B0082}
+.sejour-tag.insolite{background:#F5F0FF;color:#6B00C2}
+.sejour-tag.spa{background:#FFF0F8;color:#8B0057}
+.sejour-tag.gourmand{background:#FFF5E8;color:#8B4000}
+
+.sejour-card-footer{
+  padding:.75rem .9rem;border-top:1.5px solid var(--lgray);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+  background:var(--off);
+}
+.sejour-card-footer .voir-btn{
+  font-size:.72rem;font-weight:700;color:var(--green-dk);
+  display:flex;align-items:center;gap:4px;
+  font-family:'Raleway',sans-serif;
+}
+.sejour-card-footer .sejour-nb{font-size:.7rem;color:var(--muted);font-weight:600}
+
+/* Engagements */
+.engagements-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:2rem}
+.engagement-card{background:#fff;border-radius:var(--rs);padding:1rem;border:1.5px solid var(--lgray);text-align:center}
+.engagement-card .eg-icon{font-size:1.6rem;margin-bottom:6px}
+.engagement-card .eg-title{font-family:'Raleway',sans-serif;font-size:.8rem;font-weight:800;color:var(--blue);margin-bottom:4px}
+.engagement-card .eg-desc{font-size:.72rem;color:var(--muted);line-height:1.4}
+
+/* Contact service client */
+.contact-cta{
+  background:linear-gradient(135deg,#F4F8F0,#EEF2F7);
+  border:1.5px solid var(--lgray);border-radius:var(--r);
+  padding:1.25rem 1.5rem;display:flex;align-items:center;gap:1.25rem;flex-wrap:wrap;
+}
+.contact-cta .ct-icon{font-size:2rem;flex-shrink:0}
+.contact-cta h3{font-family:'Raleway',sans-serif;font-size:.95rem;font-weight:800;color:var(--blue);margin-bottom:.25rem}
+.contact-cta p{font-size:.78rem;color:var(--muted)}
+.contact-btns{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
+.contact-btn{
+  padding:8px 14px;border-radius:var(--rs);font-family:'Raleway',sans-serif;
+  font-size:.75rem;font-weight:700;cursor:pointer;text-decoration:none;
+  transition:all .2s;display:inline-flex;align-items:center;gap:5px;
+}
+.contact-btn.tel{background:var(--blue);color:#fff;border:none}
+.contact-btn.tel:hover{background:var(--blue-lt)}
+.contact-btn.mail{background:#fff;color:var(--blue);border:1.5px solid var(--blue)}
+.contact-btn.mail:hover{background:var(--lgray)}
+
+@media(max-width:700px){
+  .sejours-page{padding:1.25rem 1rem;height:calc(100vh - 56px);overflow-y:auto}
+  .sejours-grid{grid-template-columns:1fr 1fr}
+  .engagements-grid{grid-template-columns:repeat(2,1fr)}
+  .sejours-banner{flex-direction:column;align-items:flex-start}
+  .ressourcement-test{flex-direction:column}
+  .rt-btn{margin-left:0}
+  .contact-cta{flex-direction:column}
+  .contact-btns{margin-left:0}
+}
 .heberg-page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;height:calc(100vh - 60px);overflow-y:auto}
 .heberg-filters{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
 .hfilter-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--mgray);background:#fff;color:var(--blue);font-size:.78rem;cursor:pointer;font-family:'Open Sans',sans-serif;font-weight:600;transition:all .2s}
@@ -447,8 +577,9 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
   </div>
   <div class="nav-tabs">
     <button class="nav-tab active" onclick="showPage('map')">🗺 Carte</button>
+    <button class="nav-tab" onclick="showPage('sejours')">🌟 Séjours</button>
     <button class="nav-tab" onclick="showPage('heberg')">🏨 Hébergements</button>
-    <button class="nav-tab" onclick="showPage('pass')">🎫 Pass Transport</button>
+    <button class="nav-tab" onclick="showPage('pass')">🎫 Pass</button>
     <button class="nav-tab" onclick="showPage('billet')">🎟 Billetterie <span class="badge" id="cart-badge">0</span></button>
   </div>
   <!-- Burger mobile -->
@@ -461,6 +592,9 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
 <div class="burger-menu" id="burger-menu">
   <button class="burger-menu-item active" id="bmi-map" onclick="showPage('map');closeBurgerMenu()">
     <span class="bmicon">🗺</span> Carte interactive
+  </button>
+  <button class="burger-menu-item" id="bmi-sejours" onclick="showPage('sejours');closeBurgerMenu()">
+    <span class="bmicon">🌟</span> Séjours &amp; Packages
   </button>
   <!-- Hébergements avec sous-menu -->
   <button class="burger-menu-item" id="bmi-heberg" onclick="toggleSubmenu()">
@@ -494,6 +628,90 @@ nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-c
 </div>
 <!-- Overlay burger menu -->
 <div id="burger-overlay" style="display:none;position:fixed;inset:0;top:56px;z-index:998;background:transparent" onclick="closeBurgerMenu()"></div>
+
+<!-- ==================== PAGE SÉJOURS & PACKAGES ==================== -->
+<div id="page-sejours" class="page">
+  <div class="sejours-page">
+    <h1 class="page-title">🌟 Séjours &amp; Packages</h1>
+    <p class="page-subtitle">Les séjours officiels Hauts-de-France — conçus par des experts locaux, sans commission.</p>
+
+    <!-- Bandeau officiel -->
+    <div class="sejours-banner">
+      <div class="sejours-banner-text">
+        <h2>✨ Plateforme officielle Week-end Hauts-de-France</h2>
+        <p>Plus de <strong>270 séjours</strong> personnalisables entre Paris et Lille — conçus avec les Offices de Tourisme locaux. Aucune commission prélevée, prix fixés directement par les hébergeurs.</p>
+      </div>
+      <a class="sejours-banner-cta" href="https://www.weekend-hautsdefrance.com/" target="_blank" rel="noopener">
+        🔗 Voir tous les séjours ↗
+      </a>
+    </div>
+
+    <!-- Test ressourcement -->
+    <div class="ressourcement-test">
+      <div class="rt-icon">🧠</div>
+      <div>
+        <h3>Quel séjour vous ressourcera vraiment ?</h3>
+        <p>Hauts-de-France Tourisme propose un test inédit pour identifier vos besoins profonds (lien, nature, calme, créativité…) et vous recommander l'expérience qui vous fera du bien.</p>
+      </div>
+      <a class="rt-btn" href="https://www.weekend-hautsdefrance.com/test-choisir-destination-vacances-besoins" target="_blank" rel="noopener">
+        🎯 Faire le test
+      </a>
+    </div>
+
+    <!-- Filtres -->
+    <div class="sejours-filters">
+      <button class="sfilter-btn active" data-sf="all"       onclick="filterSejours('all')">Tous</button>
+      <button class="sfilter-btn" data-sf="amoureux"  onclick="filterSejours('amoureux')">💑 En amoureux</button>
+      <button class="sfilter-btn" data-sf="famille"   onclick="filterSejours('famille')">👨‍👩‍👧 En famille</button>
+      <button class="sfilter-btn" data-sf="amis"      onclick="filterSejours('amis')">🎉 Entre amis</button>
+      <button class="sfilter-btn" data-sf="nature"    onclick="filterSejours('nature')">🌿 Nature</button>
+      <button class="sfilter-btn" data-sf="insolite"  onclick="filterSejours('insolite')">🏕 Insolite</button>
+      <button class="sfilter-btn" data-sf="spa"       onclick="filterSejours('spa')">🧖 Spa &amp; Bien-être</button>
+      <button class="sfilter-btn" data-sf="gourmand"  onclick="filterSejours('gourmand')">🍽 Gourmand</button>
+    </div>
+
+    <!-- Collections -->
+    <div id="sejours-grid" class="sejours-grid"></div>
+
+    <!-- Engagements -->
+    <div class="sejours-section-title">🤝 Les engagements de la plateforme</div>
+    <div class="engagements-grid">
+      <div class="engagement-card">
+        <div class="eg-icon">👨‍🌾</div>
+        <div class="eg-title">Experts locaux</div>
+        <div class="eg-desc">Chaque séjour est conçu avec les Offices de Tourisme des Hauts-de-France</div>
+      </div>
+      <div class="engagement-card">
+        <div class="eg-icon">💰</div>
+        <div class="eg-title">0% commission</div>
+        <div class="eg-desc">Aucune commission sur les ventes — prix fixé directement par l'hébergeur</div>
+      </div>
+      <div class="engagement-card">
+        <div class="eg-icon">🚆</div>
+        <div class="eg-title">Accessible en train</div>
+        <div class="eg-desc">Les hôtes viennent vous chercher à la gare ou une navette est disponible</div>
+      </div>
+      <div class="engagement-card">
+        <div class="eg-icon">🐾</div>
+        <div class="eg-title">Chiens bienvenus</div>
+        <div class="eg-desc">Une sélection de séjours acceptant vos animaux de compagnie</div>
+      </div>
+    </div>
+
+    <!-- Contact service client -->
+    <div class="contact-cta">
+      <div class="ct-icon">📞</div>
+      <div>
+        <h3>Besoin d'aide pour trouver votre séjour ?</h3>
+        <p>Sadia et Ingrid vous conseillent personnellement pour trouver l'expérience qui vous fera du bien.</p>
+      </div>
+      <div class="contact-btns">
+        <a class="contact-btn tel" href="tel:0322223394">📞 03 22 22 33 94</a>
+        <a class="contact-btn mail" href="mailto:contact@weekend-hautsdefrance.com">✉️ Nous écrire</a>
+      </div>
+    </div>
+  </div>
+</div>
 
 <!-- ==================== PAGE HÉBERGEMENTS ==================== -->
 <div id="page-heberg" class="page">
@@ -818,7 +1036,32 @@ const places=[
   {id:24,name:"Chocolaterie Méert",           cat:"gastronomie",icon:"🍫",desc:"Maison fondée en 1761, gaufres fourrées à la vanille de Madagascar",           city:"Lille",              prix:"Gratuit",duree:"45min",   lat:50.6369,lng:3.0651, price:0,  web:"https://www.meert.fr"},
 ];
 const CAT_COLORS={culture:"#0050A4",histoire:"#F5A623",nature:"#94C11F",gastronomie:"#E53030",hotel:"#6B00C2",gite:"#007A3D",airbnb:"#C2006B"};
-const CAT_LETTERS={culture:"C",histoire:"H",nature:"N",gastronomie:"G",hotel:"★",gite:"G",airbnb:"A"};
+const CAT_LETTERS={culture:"C",histoire:"H",nature:"N",gastronomie:"G",hotel:"H",gite:"G",airbnb:"A"};
+
+/* ============================================================
+   DONNÉES HÉBERGEMENTS
+   ============================================================ */
+const hebergements=[
+  // --- HÔTELS ---
+  {id:1,  type:"hotel", name:"Hermitage Gantois",        city:"Lille",              prix:"180€", stars:5, icon:"🏛", desc:"Hôtel 5★ dans un hospice flamand du XVe siècle, spa et restaurant gastronomique.",   web:"https://www.hermitage-gantois.com",    booking:"https://www.booking.com/hotel/fr/lhermitage-gantois.fr.html"},
+  {id:2,  type:"hotel", name:"Hôtel du Moulin",           city:"Le Touquet",         prix:"120€", stars:4, icon:"🌊", desc:"Hôtel 4★ en bord de plage, piscine chauffée et accès direct aux dunes de sable.",    web:"https://www.hoteldumoulin-letouquet.com",booking:"https://www.booking.com/searchresults.fr.html?ss=Le+Touquet"},
+  {id:3,  type:"hotel", name:"Auberge du Moulin Hideux",  city:"Compiègne",          prix:"95€",  stars:3, icon:"🌲", desc:"Hôtel-restaurant 3★ en lisière de forêt, cuisine du terroir et chambres cosy.",      web:"https://www.compiegne-tourisme.fr",     booking:"https://www.booking.com/searchresults.fr.html?ss=Compi%C3%A8gne"},
+  {id:4,  type:"hotel", name:"Grand Hôtel de l'Univers",  city:"Arras",              prix:"110€", stars:4, icon:"🏰", desc:"Hôtel 4★ sur la Grand'Place d'Arras, bâtisse historique du XVIIIe siècle.",          web:"https://www.arras-tourisme.fr",         booking:"https://www.booking.com/searchresults.fr.html?ss=Arras"},
+  {id:5,  type:"hotel", name:"Château de Belesbat",       city:"Boutigny-sur-Essonne",prix:"150€",stars:4, icon:"🏯", desc:"Hôtel 4★ en château XVIIe, parc de 250 ha, golf et piscine.",                 web:"https://www.belesbat.com",              booking:"https://www.booking.com/hotel/fr/chateau-de-belesbat.fr.html"},
+  {id:6,  type:"hotel", name:"Best Western Euralille",    city:"Lille",              prix:"85€",  stars:3, icon:"🏙", desc:"Hôtel 3★ idéalement situé entre le centre historique et Euralille.",               web:"https://www.bestwestern.fr",            booking:"https://www.booking.com/searchresults.fr.html?ss=Lille+euralille"},
+  // --- GÎTES ---
+  {id:7,  type:"gite",  name:"La Ferme du Moulin Vert",   city:"Crécy-en-Ponthieu",  prix:"75€",  stars:0, icon:"🌻", desc:"Gîte 6 pers. en ferme picarde restaurée, face à la forêt de Crécy, vélos à dispo.",web:"https://www.gites-de-france.com",       booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:8,  type:"gite",  name:"Chambre d'hôtes Côte d'Opale",city:"Wimereux",         prix:"65€",  stars:0, icon:"🌅", desc:"Chambre d'hôtes vue mer, petit-déjeuner maison, accès plage à 200m.",               web:"https://www.tourisme-opalecoast.com",   booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:9,  type:"gite",  name:"Le Logis des Cèdres",        city:"Chantilly",          prix:"90€",  stars:0, icon:"🌳", desc:"Chambres d'hôtes dans demeure de caractère, à 5 min du château de Chantilly.",      web:"https://www.domainedechantilly.com",    booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:10, type:"gite",  name:"Gîte de la Baie",            city:"Saint-Valery",       prix:"80€",  stars:0, icon:"🦭", desc:"Gîte 8 pers. face à la Baie de Somme, idéal pour observation des phoques.",         web:"https://www.baiedesomme.fr",            booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:11, type:"gite",  name:"La Maison des Peintres",     city:"Montreuil-s-Mer",    prix:"70€",  stars:0, icon:"🎨", desc:"Chambre d'hôtes dans cité médiévale, vue sur les remparts et la Canche.",           web:"https://www.tourisme-montreuillois.com",booking:"https://www.gites-de-france.com/fr/search#/"},
+  // --- AIRBNB ---
+  {id:12, type:"airbnb",name:"Loft industriel Fives",      city:"Lille",              prix:"70€",  stars:0, icon:"🏭", desc:"Superbe loft dans l'ancien quartier industriel, design contemporain, 4 pers.",       web:"https://www.airbnb.fr/s/Lille",         booking:"https://www.airbnb.fr/s/Lille--France/homes"},
+  {id:13, type:"airbnb",name:"Cabane dans les arbres",     city:"Forêt de Compiègne", prix:"95€",  stars:0, icon:"🌲", desc:"Nuit insolite en cabane perchée, petit-déjeuner en forêt, 2 pers.",              web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Compi%C3%A8gne--France/homes"},
+  {id:14, type:"airbnb",name:"Villa vue mer Cap Gris-Nez", city:"Audinghen",           prix:"140€", stars:0, icon:"🌊", desc:"Villa 10 pers. face à la Manche, terrasse panoramique, idéale grandes familles.",  web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Cap-Gris-Nez--France/homes"},
+  {id:15, type:"airbnb",name:"Appartement Grand'Place",    city:"Arras",              prix:"65€",  stars:0, icon:"🏰", desc:"Appartement rénové en cœur de ville, vue sur les arcades du XVIIe siècle.",         web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Arras--France/homes"},
+  {id:16, type:"airbnb",name:"Maison de pêcheur",          city:"Le Crotoy",           prix:"85€",  stars:0, icon:"⚓", desc:"Authentique maison de pêcheur restaurée, à deux pas des marais et de la baie.",    web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Le-Crotoy--France/homes"},
+];
 
 /* Coordonnées GPS des hébergements (pour la carte) */
 const hebergCoords={
@@ -1007,32 +1250,8 @@ function filterPlaces(cat){
 function searchPlaces(){renderPlaces();}
 
 /* ============================================================
-   HÉBERGEMENTS
+   HÉBERGEMENTS — rendu page
    ============================================================ */
-const hebergements=[
-  // --- HÔTELS ---
-  {id:1,  type:"hotel", name:"Hermitage Gantois",       city:"Lille",           prix:"180€",desc:"Hôtel 5★ dans un hospice flamand du XVe siècle, spa et restaurant gastronomique.",   stars:5, icon:"🏛", web:"https://www.hermitage-gantois.com",    booking:"https://www.booking.com/hotel/fr/lhermitage-gantois.fr.html"},
-  {id:2,  type:"hotel", name:"Hôtel du Moulin",          city:"Le Touquet",      prix:"120€",desc:"Hôtel 4★ en bord de plage, piscine chauffée et accès direct aux dunes de sable.",    stars:4, icon:"🌊", web:"https://www.hoteldumoulin-letouquet.com",booking:"https://www.booking.com/searchresults.fr.html?ss=Le+Touquet"},
-  {id:3,  type:"hotel", name:"Auberge du Moulin Hideux", city:"Compiègne",       prix:"95€", desc:"Hôtel-restaurant 3★ en lisière de forêt, cuisine du terroir et chambres cosy.",      stars:3, icon:"🌲", web:"https://www.compiegne-tourisme.fr",     booking:"https://www.booking.com/searchresults.fr.html?ss=Compi%C3%A8gne"},
-  {id:4,  type:"hotel", name:"Grand Hôtel de l'Univers", city:"Arras",           prix:"110€",desc:"Hôtel 4★ sur la Grand'Place d'Arras, bâtisse historique du XVIIIe siècle.",          stars:4, icon:"🏰", web:"https://www.arras-tourisme.fr",         booking:"https://www.booking.com/searchresults.fr.html?ss=Arras"},
-  {id:5,  type:"hotel", name:"Château de Belesbat",      city:"Boutigny-sur-Essonne",prix:"150€",desc:"Hôtel 4★ en château XVIIe, parc de 250 ha, golf et piscine.",                 stars:4, icon:"🏯", web:"https://www.belesbat.com",              booking:"https://www.booking.com/hotel/fr/chateau-de-belesbat.fr.html"},
-  {id:6,  type:"hotel", name:"Best Western Euralille",   city:"Lille",           prix:"85€", desc:"Hôtel 3★ idéalement situé entre le centre historique et Euralille.",               stars:3, icon:"🏙", web:"https://www.bestwestern.fr",            booking:"https://www.booking.com/searchresults.fr.html?ss=Lille+euralille"},
-
-  // --- GÎTES & CHAMBRES D'HÔTES ---
-  {id:7,  type:"gite",  name:"La Ferme du Moulin Vert",  city:"Crécy-en-Ponthieu",prix:"75€",desc:"Gîte 6 pers. en ferme picarde restaurée, face à la forêt de Crécy, vélos à dispo.",stars:0, icon:"🌻", web:"https://www.gites-de-france.com",       booking:"https://www.gites-de-france.com/fr/search#/"},
-  {id:8,  type:"gite",  name:"Chambre d'hôtes Côte d'Opale",city:"Wimereux",     prix:"65€",desc:"Chambre d'hôtes vue mer, petit-déjeuner maison, accès plage à 200m.",               stars:0, icon:"🌅", web:"https://www.tourisme-opalecoast.com",   booking:"https://www.gites-de-france.com/fr/search#/"},
-  {id:9,  type:"gite",  name:"Le Logis des Cèdres",       city:"Chantilly",       prix:"90€",desc:"Chambres d'hôtes dans demeure de caractère, à 5 min du château de Chantilly.",      stars:0, icon:"🌳", web:"https://www.domainedechantilly.com",    booking:"https://www.gites-de-france.com/fr/search#/"},
-  {id:10, type:"gite",  name:"Gîte de la Baie",           city:"Saint-Valery",    prix:"80€",desc:"Gîte 8 pers. face à la Baie de Somme, idéal pour observation des phoques.",         stars:0, icon:"🦭", web:"https://www.baiedesomme.fr",            booking:"https://www.gites-de-france.com/fr/search#/"},
-  {id:11, type:"gite",  name:"La Maison des Peintres",    city:"Montreuil-s-Mer", prix:"70€",desc:"Chambre d'hôtes dans cité médiévale, vue sur les remparts et la Canche.",           stars:0, icon:"🎨", web:"https://www.tourisme-montreuillois.com",booking:"https://www.gites-de-france.com/fr/search#/"},
-
-  // --- AIRBNB & LOCATIONS ---
-  {id:12, type:"airbnb",name:"Loft industriel Fives",     city:"Lille",           prix:"70€",desc:"Superbe loft dans l'ancien quartier industriel, design contemporain, 4 pers.",       stars:0, icon:"🏭", web:"https://www.airbnb.fr/s/Lille",         booking:"https://www.airbnb.fr/s/Lille--France/homes"},
-  {id:13, type:"airbnb",name:"Cabane dans les arbres",    city:"Forêt de Compiègne",prix:"95€",desc:"Nuit insolite en cabane perchée, petit-déjeuner en forêt, 2 pers.",              stars:0, icon:"🌲", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Compi%C3%A8gne--France/homes"},
-  {id:14, type:"airbnb",name:"Villa vue mer Cap Gris-Nez",city:"Audinghen",        prix:"140€",desc:"Villa 10 pers. face à la Manche, terrasse panoramique, idéale grandes familles.",  stars:0, icon:"🌊", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Cap-Gris-Nez--France/homes"},
-  {id:15, type:"airbnb",name:"Appartement Grand'Place",   city:"Arras",           prix:"65€",desc:"Appartement rénové en cœur de ville, vue sur les arcades du XVIIe siècle.",         stars:0, icon:"🏰", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Arras--France/homes"},
-  {id:16, type:"airbnb",name:"Maison de pêcheur",         city:"Le Crotoy",        prix:"85€",desc:"Authentique maison de pêcheur restaurée, à deux pas des marais et de la baie.",    stars:0, icon:"⚓", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Le-Crotoy--France/homes"},
-];
-
 let currentHFilter="all";
 
 function renderHeberg(){
@@ -1093,6 +1312,111 @@ function toggleSubmenu(){
 }
 
 /* ============================================================
+   SÉJOURS & PACKAGES — données issues de weekend-hautsdefrance.com
+   ============================================================ */
+const sejours=[
+  // EN AMOUREUX
+  {id:1, tags:["amoureux","spa"],    icon:"🛁", bg:"linear-gradient(135deg,#FFF0F5,#FFD4E8)",
+   name:"Cocon-détente avec spa",    nb:"86 séjours",  desc:"Une bulle pour se détendre avec spa et massages — votre parenthèse romantique.",
+   url:"https://www.weekend-hautsdefrance.com/collection/cocons-spa"},
+  {id:2, tags:["amoureux","insolite"],icon:"🌳",bg:"linear-gradient(135deg,#F5F0FF,#E0D4FF)",
+   name:"Week-ends insolites à deux", nb:"73 séjours",  desc:"Cabanes et cachettes pour nuits atypiques, loin du quotidien.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-insolite-amoureux"},
+  {id:3, tags:["amoureux","nature"],  icon:"🌿",bg:"linear-gradient(135deg,#F0FFF0,#D4FFD4)",
+   name:"Demeures de charme",         nb:"27 séjours",  desc:"Maisons de caractère pour une pause romantique au cœur des Hauts-de-France.",
+   url:"https://www.weekend-hautsdefrance.com/collection/hotels-demeures-charme"},
+  {id:4, tags:["amoureux","spa"],     icon:"💆",bg:"linear-gradient(135deg,#FFF5FF,#FFD4F5)",
+   name:"Spa d'exception sur-mesure", nb:"6 séjours",   desc:"48h sous haute attention, soins personnalisés dans des établissements d'exception.",
+   url:"https://www.weekend-hautsdefrance.com/collection/sejours-spa-exception-soins"},
+  {id:5, tags:["amoureux"],           icon:"⭐",bg:"linear-gradient(135deg,#FFFAE8,#FFE8A0)",
+   name:"Nuits étoilées ✨",           nb:"52 séjours",  desc:"Le ciel en panorama pour s'émerveiller — hébergements vue sur les étoiles.",
+   url:"https://www.weekend-hautsdefrance.com/collection/nuit-sous-etoiles"},
+  {id:6, tags:["amoureux","gourmand"],icon:"🍷",bg:"linear-gradient(135deg,#FFF5E8,#FFD4A0)",
+   name:"Échappées gourmandes",        nb:"10 séjours",  desc:"Expériences culinaires mémorables — tables d'exception et produits du terroir.",
+   url:"https://www.weekend-hautsdefrance.com/collection/sejours-saveurs-gourmand-gastronomique"},
+  // EN FAMILLE
+  {id:7, tags:["famille","insolite"], icon:"🏕",bg:"linear-gradient(135deg,#FFF8E8,#FFE8B0)",
+   name:"Cabanes & souvenirs en famille",nb:"34 séjours",desc:"Les souvenirs les plus forts sont ceux qu'on crée ensemble — cabanes et nuits insolites.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-insolite-famille"},
+  {id:8, tags:["famille","nature"],   icon:"🌾",bg:"linear-gradient(135deg,#F0FFE8,#C8FFB0)",
+   name:"Séjours à la ferme",          nb:"11 séjours",  desc:"Souvenirs nature à créer ensemble — découverte des animaux et de la vie agricole.",
+   url:"https://www.weekend-hautsdefrance.com/collection/sejours-week-end-ferme"},
+  {id:9, tags:["famille"],            icon:"🎠",bg:"linear-gradient(135deg,#FFF0E8,#FFD0A0)",
+   name:"Week-ends fun en famille",    nb:"22 séjours",  desc:"Le fun qui fait du bien ! Des activités pour petits et grands.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-fun-enfants"},
+  {id:10,tags:["famille","nature"],   icon:"🌲",bg:"linear-gradient(135deg,#E8F8E8,#B0EEB0)",
+   name:"Week-ends nature en famille", nb:"28 séjours",  desc:"Respirer, ensemble ! Des espaces naturels préservés pour ressourcer toute la famille.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-nature-famille"},
+  // ENTRE AMIS
+  {id:11,tags:["amis"],               icon:"🎉",bg:"linear-gradient(135deg,#E8F0FF,#B0C8FF)",
+   name:"Week-ends entre amis",        nb:"10 séjours",  desc:"Grandes maisons et activités fun pour retrouvailles XXL — rires et souvenirs garantis.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-entre-amis"},
+  // NATURE
+  {id:12,tags:["nature"],             icon:"🌄",bg:"linear-gradient(135deg,#E8FFE8,#A0FFA0)",
+   name:"Mise au vert",                nb:"93 séjours",  desc:"Tout près, vraiment ailleurs ! Week-ends immersion dans la nature des Hauts-de-France.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-ends-nature-mise-au-vert"},
+  {id:13,tags:["nature"],             icon:"🏃",bg:"linear-gradient(135deg,#E8FFE8,#C0FFC0)",
+   name:"Évasion active au grand air", nb:"17 séjours",  desc:"Week-ends grands espaces pour RESPIRER — randonnée, vélo, équitation.",
+   url:"https://www.weekend-hautsdefrance.com/collection/evasion-active-grand-air"},
+  // INSOLITE
+  {id:14,tags:["insolite"],           icon:"🏠",bg:"linear-gradient(135deg,#F0E8FF,#D0B0FF)",
+   name:"Avec vue extraordinaire",     nb:"41 séjours",  desc:"Pour en prendre plein les yeux — hébergements avec panoramas époustouflants.",
+   url:"https://www.weekend-hautsdefrance.com/collection/chambres-nuit-insolite-vue-panoramique"},
+  // SPA
+  {id:15,tags:["spa","amoureux"],     icon:"🏊",bg:"linear-gradient(135deg,#E8F8FF,#B0E8FF)",
+   name:"Avec piscine !",              nb:"52 séjours",  desc:"Plongez dans la détente ! Séjours avec piscine privée ou collective.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-piscine"},
+  // CULTURE
+  {id:16,tags:["culture","amoureux"], icon:"🖼",bg:"linear-gradient(135deg,#EEE8FF,#C8B0FF)",
+   name:"Escapades esthétiques",       nb:"11 séjours",  desc:"Bain d'art entre expos et musées — parenthèses culturelles pour couples curieux.",
+   url:"https://www.weekend-hautsdefrance.com/collection/escapades-esthetiques-amoureux"},
+  // PONTS & SPECIAL
+  {id:17,tags:["all"],                icon:"🌸",bg:"linear-gradient(135deg,#FFF5E8,#FFE0B0)",
+   name:"Week-ends Ponts de Mai",      nb:"213 séjours", desc:"Une parenthèse pour souffler lors des ponts et jours fériés de mai.",
+   url:"https://www.weekend-hautsdefrance.com/collection/week-end-ascension-ponts-de-mai"},
+  {id:18,tags:["all"],                icon:"🚆",bg:"linear-gradient(135deg,#E8F0FF,#C0D8FF)",
+   name:"Venir en train",              nb:"70+ séjours", desc:"Hôtes qui viennent vous chercher à la gare — séjours accessibles sans voiture.",
+   url:"https://www.weekend-hautsdefrance.com/collection/venir-en-train-week-end"},
+];
+
+let currentSFilter="all";
+
+function renderSejours(){
+  const grid=document.getElementById("sejours-grid");
+  if(!grid)return;
+  const filtered=currentSFilter==="all"
+    ? sejours
+    : sejours.filter(s=>s.tags.includes(currentSFilter)||s.tags.includes("all"));
+  grid.innerHTML="";
+  filtered.forEach((s,i)=>{
+    const a=document.createElement("a");
+    a.className="sejour-card";a.href=s.url;a.target="_blank";a.rel="noopener";
+    a.style.animationDelay=i*.04+"s";
+    a.innerHTML=`
+      <div class="sejour-card-img" style="background:${s.bg}">
+        <span>${s.icon}</span>
+        <span class="sejour-count">📦 ${s.nb}</span>
+      </div>
+      <div class="sejour-card-body">
+        <div class="sejour-card-name">${s.name}</div>
+        <div class="sejour-card-desc">${s.desc}</div>
+        <div class="sejour-card-tags">${s.tags.filter(t=>t!=="all").map(t=>`<span class="sejour-tag ${t}">${t}</span>`).join("")}</div>
+      </div>
+      <div class="sejour-card-footer">
+        <span class="sejour-nb">${s.nb}</span>
+        <span class="voir-btn">Voir les séjours ↗</span>
+      </div>`;
+    grid.appendChild(a);
+  });
+}
+
+function filterSejours(tag){
+  currentSFilter=tag;
+  document.querySelectorAll(".sfilter-btn").forEach(b=>b.classList.toggle("active",b.dataset.sf===tag));
+  renderSejours();
+}
+
+/* ============================================================
    BURGER MENU
    ============================================================ */
 let burgerOpen=false;
@@ -1140,7 +1464,7 @@ function togglePanier(){
    ============================================================ */
 function showPage(name){
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  const pages=["map","heberg","pass","billet"];
+  const pages=["map","sejours","heberg","pass","billet"];
   const tabs=document.querySelectorAll(".nav-tab");
   pages.forEach((n,i)=>{
     if(tabs[i])tabs[i].classList.toggle("active",n===name);
@@ -1152,6 +1476,7 @@ function showPage(name){
   if(fab)fab.style.display=(name==="billet"&&window.innerWidth<=700)?"flex":"none";
   if(name==="map")setTimeout(()=>{initMap();leafMap&&leafMap.invalidateSize();},100);
   if(name==="heberg")renderHeberg();
+  if(name==="sejours")renderSejours();
 }
 
 /* ============================================================
