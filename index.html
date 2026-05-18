@@ -1,0 +1,1210 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Hauts-de-France Tourisme</title>
+<meta name="description" content="Carte interactive, pass transport et billetterie — Hauts-de-France Tourisme">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<link href="https://fonts.googleapis.com/css2?family=Raleway:wght@400;600;700;800;900&family=Open+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   CHARTE HAUTS-DE-FRANCE TOURISME
+   Bleu : #0050A4 (Pantone 2945C) · Vert : #94C11F (Pantone 368C)
+   ============================================================ */
+*,*::before,*::after{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --blue:#0050A4;--blue-dk:#003E82;--blue-lt:#1A6ABF;
+  --green:#94C11F;--green-dk:#78A010;
+  --white:#fff;--off:#F4F8F0;--lgray:#EEF2F7;--mgray:#C8D4E0;
+  --text:#1A2B3C;--muted:#5A6E80;
+  --s1:0 2px 12px rgba(0,80,164,.10);--s2:0 4px 24px rgba(0,80,164,.15);--s3:0 8px 48px rgba(0,80,164,.20);
+  --r:12px;--rs:8px;
+}
+body{font-family:'Open Sans',sans-serif;background:var(--off);color:var(--text);min-height:100vh}
+h1,h2,h3,h4{font-family:'Raleway',sans-serif}
+
+/* ---- NAV ---- */
+nav{background:var(--blue);height:60px;display:flex;align-items:center;justify-content:space-between;padding:0 1rem;position:sticky;top:0;z-index:1000;box-shadow:0 2px 16px rgba(0,0,0,.18)}
+.nav-logo{display:flex;align-items:center;gap:10px;cursor:pointer;flex-shrink:0}
+.nav-logo-text{font-family:'Raleway',sans-serif;font-size:.95rem;font-weight:800;color:#fff;line-height:1.2}
+.nav-logo-text span{color:var(--green)}
+.nav-logo-sub{font-size:.6rem;font-weight:600;color:rgba(255,255,255,.65);letter-spacing:.08em;text-transform:uppercase}
+.nav-tabs{display:flex;background:rgba(255,255,255,.10);border-radius:var(--rs);padding:3px;gap:2px}
+.nav-tab{padding:6px 12px;border:none;background:transparent;color:rgba(255,255,255,.7);font-family:'Raleway',sans-serif;font-size:.78rem;font-weight:700;cursor:pointer;border-radius:6px;transition:all .2s;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.nav-tab:hover{color:#fff;background:rgba(255,255,255,.12)}
+.nav-tab.active{background:var(--green);color:#fff}
+.badge{background:#E53030;color:#fff;font-size:.62rem;padding:1px 5px;border-radius:10px;font-weight:800;display:none}
+
+/* Bouton burger */
+.nav-burger{display:none;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:40px;height:40px;background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);border-radius:var(--rs);cursor:pointer;flex-shrink:0;margin-left:auto}
+.nav-burger span{display:block;width:18px;height:2px;background:#fff;border-radius:2px;transition:all .25s}
+.nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+
+/* Menu burger dropdown */
+.burger-menu{
+  display:none;position:fixed;top:60px;left:0;right:0;
+  background:var(--blue-dk);z-index:999;
+  flex-direction:column;gap:0;
+  box-shadow:0 8px 24px rgba(0,0,0,.25);
+  transform:translateY(-8px);opacity:0;
+  transition:all .25s cubic-bezier(.4,0,.2,1);
+  pointer-events:none;
+  max-height:calc(100vh - 60px);overflow-y:auto;
+}
+.burger-menu.open{transform:translateY(0);opacity:1;pointer-events:all}
+.burger-menu-item{
+  display:flex;align-items:center;gap:12px;
+  padding:15px 20px;border:none;background:transparent;
+  color:rgba(255,255,255,.85);font-family:'Raleway',sans-serif;
+  font-size:.95rem;font-weight:700;cursor:pointer;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.08);transition:all .15s;width:100%;
+}
+.burger-menu-item:last-child{border-bottom:none}
+.burger-menu-item:hover,.burger-menu-item.active{background:rgba(255,255,255,.10);color:#fff}
+.burger-menu-item.active{border-left:4px solid var(--green);padding-left:16px}
+.burger-menu-item .bmicon{font-size:1.2rem;width:28px;text-align:center;flex-shrink:0}
+.burger-menu-item .bmbadge{background:#E53030;color:#fff;font-size:.6rem;padding:1px 6px;border-radius:10px;font-weight:800;display:none;margin-left:auto}
+.burger-menu-item .bm-arrow{margin-left:auto;font-size:.8rem;opacity:.6;transition:transform .2s}
+.burger-menu-item.submenu-open .bm-arrow{transform:rotate(90deg)}
+
+/* Sous-menu hébergements */
+.burger-submenu{
+  display:none;flex-direction:column;
+  background:rgba(0,0,0,.18);border-bottom:1px solid rgba(255,255,255,.08);
+}
+.burger-submenu.open{display:flex}
+.burger-submenu-item{
+  display:flex;align-items:center;gap:12px;
+  padding:12px 20px 12px 36px;border:none;background:transparent;
+  color:rgba(255,255,255,.75);font-family:'Raleway',sans-serif;
+  font-size:.85rem;font-weight:600;cursor:pointer;text-align:left;
+  border-bottom:1px solid rgba(255,255,255,.05);transition:all .15s;width:100%;
+}
+.burger-submenu-item:last-child{border-bottom:none}
+.burger-submenu-item:hover,.burger-submenu-item.active{background:rgba(255,255,255,.08);color:#fff}
+.burger-submenu-item.active{border-left:3px solid var(--green);padding-left:33px}
+.burger-submenu-item .bsicon{font-size:1rem;width:24px;text-align:center;flex-shrink:0}
+
+/* Plus de nav basse mobile */
+.mobile-nav{display:none!important}
+
+/* ---- PAGES ---- */
+.page{display:none}.page.active{display:block}
+
+/* ---- MAP DESKTOP ---- */
+.map-layout{display:grid;grid-template-columns:300px 1fr;height:calc(100vh - 60px)}
+.map-sidebar{background:#fff;overflow:hidden;border-right:2px solid var(--lgray);display:flex;flex-direction:column}
+.sidebar-header{background:var(--blue);padding:1rem;flex-shrink:0}
+.sidebar-header h2{font-family:'Raleway',sans-serif;font-size:1rem;font-weight:800;color:#fff;margin-bottom:.6rem}
+.filter-row{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:.6rem}
+.filter-btn{padding:3px 10px;border-radius:20px;border:1.5px solid rgba(255,255,255,.28);background:transparent;color:rgba(255,255,255,.82);font-size:.7rem;cursor:pointer;font-family:'Open Sans',sans-serif;font-weight:600;transition:all .2s}
+.filter-btn:hover{background:rgba(255,255,255,.14)}
+.filter-btn.active{background:var(--green);border-color:var(--green);color:#fff}
+.search-box{display:flex;align-items:center;background:rgba(255,255,255,.13);border-radius:var(--rs);padding:6px 10px;gap:7px}
+.search-box input{background:transparent;border:none;color:#fff;font-family:'Open Sans',sans-serif;font-size:.8rem;width:100%;outline:none}
+.search-box input::placeholder{color:rgba(255,255,255,.48)}
+.place-list{padding:.4rem;overflow-y:auto;flex:1}
+.place-card{display:flex;align-items:flex-start;gap:9px;padding:9px;border-radius:var(--rs);cursor:pointer;transition:all .18s;margin-bottom:3px;border:1.5px solid transparent}
+.place-card:hover{background:var(--lgray);border-color:var(--mgray)}
+.place-card.selected{background:#E8F0FA;border-color:var(--blue)}
+.place-icon{width:36px;height:36px;border-radius:var(--rs);display:flex;align-items:center;justify-content:center;font-size:1.05rem;flex-shrink:0}
+.place-icon.culture{background:#E8F0FA}.place-icon.histoire{background:#FFF3E0}
+.place-icon.nature{background:#F0F8E8}.place-icon.gastronomie{background:#FFF0F0}
+.place-info h3{font-family:'Raleway',sans-serif;font-size:.8rem;font-weight:700;color:var(--text);margin-bottom:1px}
+.place-info p{font-size:.7rem;color:var(--muted)}
+.place-tags{display:flex;gap:4px;margin-top:4px;flex-wrap:wrap}
+.tag{font-size:.63rem;padding:2px 7px;border-radius:10px;font-weight:700}
+.tag.culture{background:#E8F0FA;color:var(--blue)}.tag.histoire{background:#FFF3E0;color:#B06000}
+.tag.nature{background:#F0F8E8;color:var(--green-dk)}.tag.gastronomie{background:#FFF0F0;color:#C03030}
+.tag.hotel{background:#F0E8FF;color:#6B00C2}.tag.gite{background:#E8FFF0;color:#007A3D}.tag.airbnb{background:#FFF0F5;color:#C2006B}
+.tag.gratuit{background:#F0F8E8;color:var(--green-dk)}.tag.payant{background:#FFF3E0;color:#B06000}
+
+/* ---- PAGE HÉBERGEMENTS ---- */
+.heberg-page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;height:calc(100vh - 60px);overflow-y:auto}
+.heberg-filters{display:flex;gap:8px;margin-bottom:1.5rem;flex-wrap:wrap}
+.hfilter-btn{padding:5px 14px;border-radius:20px;border:1.5px solid var(--mgray);background:#fff;color:var(--blue);font-size:.78rem;cursor:pointer;font-family:'Open Sans',sans-serif;font-weight:600;transition:all .2s}
+.hfilter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.hfilter-btn:hover:not(.active){border-color:var(--blue)}
+.heberg-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem}
+.heberg-card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--s1);border:1.5px solid var(--lgray);transition:all .2s;display:flex;flex-direction:column}
+.heberg-card:hover{transform:translateY(-3px);box-shadow:var(--s2)}
+.heberg-card-top{height:140px;position:relative;overflow:hidden;display:flex;align-items:center;justify-content:center;font-size:3.5rem}
+.heberg-card-top.hotel-bg{background:linear-gradient(135deg,#F0E8FF,#D8C4FF)}
+.heberg-card-top.gite-bg{background:linear-gradient(135deg,#E8FFF0,#C4FFD8)}
+.heberg-card-top.airbnb-bg{background:linear-gradient(135deg,#FFF0F5,#FFD4E8)}
+.heberg-badge{position:absolute;top:10px;left:10px;font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:10px;text-transform:uppercase;letter-spacing:.04em;font-family:'Raleway',sans-serif}
+.heberg-badge.hotel{background:#F0E8FF;color:#6B00C2}
+.heberg-badge.gite{background:#E8FFF0;color:#007A3D}
+.heberg-badge.airbnb{background:#FFF0F5;color:#C2006B}
+.heberg-stars{position:absolute;top:10px;right:10px;font-size:.75rem;letter-spacing:1px}
+.heberg-body{padding:1rem;flex:1;display:flex;flex-direction:column;gap:6px}
+.heberg-name{font-family:'Raleway',sans-serif;font-weight:800;font-size:.95rem;color:var(--blue)}
+.heberg-city{font-size:.75rem;color:var(--muted);display:flex;align-items:center;gap:4px}
+.heberg-desc{font-size:.75rem;color:var(--text);line-height:1.5;flex:1}
+.heberg-footer{padding:.75rem 1rem;border-top:1.5px solid var(--lgray);display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.heberg-price{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:900;color:var(--blue)}
+.heberg-price span{font-size:.7rem;color:var(--muted);font-family:'Open Sans',sans-serif;font-weight:400}
+.heberg-actions{display:flex;gap:6px;flex-wrap:wrap}
+.heberg-btn{padding:6px 12px;border-radius:var(--rs);font-family:'Raleway',sans-serif;font-size:.72rem;font-weight:700;cursor:pointer;text-decoration:none;transition:all .2s;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.heberg-btn.primary{background:var(--blue);color:#fff;border:none}
+.heberg-btn.primary:hover{background:var(--blue-lt)}
+.heberg-btn.secondary{background:#fff;color:var(--green-dk);border:1.5px solid var(--green);text-decoration:none}
+.heberg-btn.secondary:hover{background:#F0F8E8}
+
+/* ---- MAP AREA ---- */
+.map-area{position:relative;height:calc(100vh - 60px)}
+#leaflet-map{width:100%;height:100%}
+.map-legend{position:absolute;bottom:1.5rem;right:1rem;background:#fff;border-radius:var(--rs);padding:9px 12px;box-shadow:var(--s2);z-index:500;border:1.5px solid var(--lgray)}
+.legend-ttl{font-family:'Raleway',sans-serif;font-size:.68rem;font-weight:800;color:var(--blue);margin-bottom:5px;text-transform:uppercase;letter-spacing:.06em}
+.legend-item{display:flex;align-items:center;gap:6px;font-size:.7rem;color:var(--text);padding:2px 0;font-weight:600}
+.legend-pin{width:14px;height:14px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:8px;font-weight:800;color:#fff;flex-shrink:0}
+
+/* ---- DETAIL PANEL ---- */
+.detail-panel{position:absolute;bottom:0;left:0;right:0;background:#fff;border-radius:16px 16px 0 0;box-shadow:0 -6px 32px rgba(0,80,164,.16);padding:1.25rem;transform:translateY(100%);transition:transform .3s ease;max-height:48%;overflow-y:auto;z-index:600;border-top:4px solid var(--green)}
+.detail-panel.visible{transform:translateY(0)}
+.detail-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.9rem}
+.detail-title{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:800;color:var(--blue)}
+.detail-subtitle{font-size:.8rem;color:var(--muted);margin-top:3px}
+.close-btn{background:var(--lgray);border:none;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.85rem;color:var(--muted);font-weight:700;flex-shrink:0}
+.close-btn:hover{background:var(--mgray)}
+.detail-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:.9rem}
+.detail-stat{background:var(--off);padding:9px;border-radius:var(--rs);text-align:center;border:1px solid var(--lgray)}
+.detail-stat .val{font-family:'Raleway',sans-serif;font-size:.9rem;font-weight:800;color:var(--blue)}
+.detail-stat .lbl{font-size:.65rem;color:var(--muted);margin-top:2px;font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.book-btn{width:100%;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);font-family:'Raleway',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:8px}
+.book-btn:hover{background:var(--blue-lt)}
+.detail-actions{display:flex;flex-direction:column;gap:8px}
+.web-btn{display:flex;align-items:center;justify-content:center;gap:6px;padding:10px 14px;background:var(--off);border:1.5px solid var(--green);border-radius:var(--rs);color:var(--green-dk);font-family:'Raleway',sans-serif;font-size:.82rem;font-weight:700;text-decoration:none;transition:all .2s;cursor:pointer}
+.web-btn:hover{background:#F0F8E8;border-color:var(--green-dk)}
+
+/* ---- MOBILE NAV BAS ---- */
+.mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:2px solid var(--lgray);z-index:900;box-shadow:0 -2px 12px rgba(0,0,0,.10)}
+.mobile-nav-tabs{display:flex}
+.mobile-tab{flex:1;padding:10px 4px 8px;border:none;background:transparent;color:var(--muted);font-family:'Raleway',sans-serif;font-size:.68rem;font-weight:700;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;transition:color .2s;position:relative}
+.mobile-tab .micon{font-size:1.3rem}
+.mobile-tab.active{color:var(--blue)}
+.mobile-tab.active::after{content:'';position:absolute;top:0;left:20%;right:20%;height:3px;background:var(--green);border-radius:0 0 3px 3px}
+.mobile-badge{background:#E53030;color:#fff;font-size:.58rem;padding:1px 4px;border-radius:8px;font-weight:800;display:none;position:absolute;top:6px;right:calc(50% - 16px)}
+
+/* ---- PASS PAGE ---- */
+.pass-page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;height:calc(100vh - 60px);overflow-y:auto}
+.page-title{font-family:'Raleway',sans-serif;font-size:1.75rem;font-weight:900;color:var(--blue);margin-bottom:.35rem}
+.page-subtitle{color:var(--muted);margin-bottom:1.75rem;font-size:.875rem}
+.section-title{font-family:'Raleway',sans-serif;font-size:1.1rem;font-weight:800;color:var(--blue);margin-bottom:.9rem}
+.my-pass{background:linear-gradient(135deg,var(--blue) 0%,var(--blue-lt) 100%);border-radius:14px;padding:1.75rem;color:#fff;position:relative;overflow:hidden;margin-bottom:1.75rem;border-left:5px solid var(--green)}
+.my-pass-label{font-size:.68rem;text-transform:uppercase;letter-spacing:.12em;opacity:.72;margin-bottom:.35rem;font-weight:700}
+.my-pass-title{font-family:'Raleway',sans-serif;font-size:1.25rem;font-weight:800;margin-bottom:.9rem}
+.my-pass-details{display:flex;gap:1.5rem;flex-wrap:wrap}
+.my-pass-detail .lbl{font-size:.68rem;opacity:.62;font-weight:600;text-transform:uppercase;letter-spacing:.06em}
+.my-pass-detail .val{font-size:.875rem;font-weight:700;margin-top:1px}
+.my-pass-qr{position:absolute;right:1.5rem;top:50%;transform:translateY(-50%);background:#fff;padding:9px;border-radius:9px}
+.pass-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:1.25rem;margin-bottom:2rem}
+.pass-card{background:#fff;border-radius:var(--r);overflow:hidden;box-shadow:var(--s1);border:2px solid transparent;cursor:pointer;transition:all .25s;position:relative}
+.pass-card:hover{transform:translateY(-4px);box-shadow:var(--s3)}
+.pass-card.selected{border-color:var(--blue)}.pass-card.popular{border-color:var(--green)}
+.pass-badge{position:absolute;top:11px;right:11px;background:var(--green);color:#fff;font-size:.65rem;font-weight:800;padding:3px 9px;border-radius:11px;text-transform:uppercase;letter-spacing:.05em;font-family:'Raleway',sans-serif}
+.pass-stripe{height:4px;background:var(--green)}
+.pass-header{padding:1.25rem 1.25rem .9rem;border-bottom:2px solid var(--lgray)}
+.pass-name{font-family:'Raleway',sans-serif;font-size:1.05rem;font-weight:800;color:var(--blue);margin-bottom:4px}
+.pass-desc{font-size:.76rem;color:var(--muted);line-height:1.5}
+.pass-price{display:flex;align-items:baseline;gap:4px;margin-top:.8rem}
+.pass-price .amount{font-family:'Raleway',sans-serif;font-size:1.8rem;font-weight:900;color:var(--blue)}
+.pass-price .period{font-size:.76rem;color:var(--muted)}
+.pass-features{padding:.9rem 1.25rem;list-style:none}
+.pass-features li{font-size:.78rem;padding:5px 0;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--lgray);color:var(--text)}
+.pass-features li:last-child{border-bottom:none}
+.feat-ok{color:var(--green);font-weight:700;font-size:.95rem}.feat-no{color:var(--mgray)}
+.pass-select-btn{margin:0 1.25rem 1.25rem;padding:9px;width:calc(100% - 2.5rem);border:2px solid var(--blue);background:transparent;color:var(--blue);font-family:'Raleway',sans-serif;font-size:.8rem;font-weight:700;border-radius:var(--rs);cursor:pointer;transition:all .2s}
+.pass-card.selected .pass-select-btn,.pass-select-btn:hover{background:var(--blue);color:#fff}
+
+/* Transport avec liens */
+.transport-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:1.75rem}
+.transport-card{background:#fff;border-radius:var(--rs);padding:1.1rem;border:1.5px solid var(--lgray);text-align:center;transition:all .2s;text-decoration:none;display:block;color:inherit}
+.transport-card:hover{border-color:var(--green);box-shadow:var(--s1);transform:translateY(-2px)}
+.transport-card .t-icon{font-size:1.7rem;margin-bottom:7px}
+.transport-card .t-name{font-family:'Raleway',sans-serif;font-weight:700;font-size:.8rem;color:var(--blue);margin-bottom:2px}
+.transport-card .t-info{font-size:.7rem;color:var(--muted);margin-bottom:6px}
+.transport-card .t-link{font-size:.68rem;color:var(--green-dk);font-weight:700;text-decoration:none;display:flex;align-items:center;justify-content:center;gap:3px}
+.transport-card .t-link:hover{text-decoration:underline}
+.avantages-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.avantage-card{background:#fff;border-radius:var(--rs);padding:1.1rem;border:1.5px solid var(--lgray);border-left:4px solid var(--green)}
+.avantage-card .av-icon{font-size:1.3rem;margin-bottom:7px}
+.avantage-card .av-name{font-family:'Raleway',sans-serif;font-weight:700;font-size:.82rem;color:var(--blue);margin-bottom:4px}
+.avantage-card .av-desc{font-size:.74rem;color:var(--muted);line-height:1.5}
+
+/* ---- BILLETTERIE ---- */
+.billet-page{max-width:1100px;margin:0 auto;padding:2rem 1.5rem;height:calc(100vh - 60px);overflow-y:auto}
+.billet-layout{display:grid;grid-template-columns:1fr 340px;gap:1.75rem}
+.billet-filters{display:flex;gap:7px;margin-bottom:1.25rem;flex-wrap:wrap}
+.bfilter-btn{padding:5px 13px;border-radius:20px;border:1.5px solid var(--mgray);background:#fff;color:var(--blue);font-size:.76rem;cursor:pointer;font-family:'Open Sans',sans-serif;font-weight:600;transition:all .2s}
+.bfilter-btn.active{background:var(--blue);color:#fff;border-color:var(--blue)}
+.bfilter-btn:hover:not(.active){border-color:var(--blue)}
+.billet-list{display:flex;flex-direction:column;gap:.65rem}
+.billet-card{background:#fff;border-radius:var(--r);overflow:hidden;display:flex;box-shadow:var(--s1);border:1.5px solid var(--lgray);transition:all .2s}
+.billet-card:hover{transform:translateY(-2px);box-shadow:var(--s2)}
+.billet-stripe{width:5px;flex-shrink:0}
+.billet-stripe.culture{background:var(--blue)}.billet-stripe.histoire{background:#F5A623}
+.billet-stripe.nature{background:var(--green)}.billet-stripe.gastronomie{background:#E53030}
+.billet-content{padding:1rem;flex:1;display:flex;align-items:center;justify-content:space-between}
+.billet-info h3{font-family:'Raleway',sans-serif;font-weight:800;font-size:.9rem;color:var(--blue);margin-bottom:3px}
+.billet-info .lieu{font-size:.73rem;color:var(--muted)}
+.billet-right{text-align:right;flex-shrink:0;margin-left:.75rem}
+.billet-price{font-family:'Raleway',sans-serif;font-size:1.25rem;font-weight:900;color:var(--blue)}
+.billet-price .per{font-size:.7rem;color:var(--muted);font-family:'Open Sans',sans-serif}
+.qty-control{display:flex;align-items:center;gap:6px;margin-top:5px;justify-content:flex-end}
+.qty-btn{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--mgray);background:var(--lgray);cursor:pointer;font-size:.9rem;font-weight:700;color:var(--blue);transition:all .15s;display:flex;align-items:center;justify-content:center}
+.qty-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.qty-count{font-family:'Raleway',sans-serif;font-weight:800;color:var(--blue);min-width:20px;text-align:center}
+
+/* ---- PANIER ---- */
+.panier{background:#fff;border-radius:var(--r);box-shadow:var(--s2);position:sticky;top:16px;overflow:hidden;border:1.5px solid var(--lgray)}
+.panier-header{background:var(--blue);padding:1rem 1.25rem;color:#fff;border-bottom:3px solid var(--green);display:flex;align-items:center;justify-content:space-between}
+.panier-header h3{font-family:'Raleway',sans-serif;font-size:.95rem;font-weight:800}
+.panier-header-right{display:flex;align-items:center;gap:8px}
+.panier-count{font-size:.72rem;opacity:.72}
+.vider-btn{font-size:.68rem;font-weight:700;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);color:#fff;padding:3px 9px;border-radius:8px;cursor:pointer;font-family:'Open Sans',sans-serif;transition:all .2s;white-space:nowrap}
+.vider-btn:hover{background:rgba(255,255,255,.25)}
+.vider-btn:disabled{opacity:.4;cursor:not-allowed}
+.cal-wrap{padding:.9rem 1.25rem;border-bottom:1.5px solid var(--lgray)}
+.cal-label{font-size:.7rem;font-weight:700;color:var(--blue);margin-bottom:7px;text-transform:uppercase;letter-spacing:.06em}
+.cal-title-row{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.cal-nav{background:none;border:none;cursor:pointer;font-size:1rem;color:var(--blue);padding:2px 7px;border-radius:5px;font-weight:700}
+.cal-nav:hover{background:var(--lgray)}
+.cal-month{font-family:'Raleway',sans-serif;font-size:.8rem;font-weight:700}
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;margin-bottom:4px}
+.cal-cell{aspect-ratio:1;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:.7rem;cursor:pointer;transition:all .1s}
+.cal-cell:hover:not(.past):not(.header){background:var(--lgray)}
+.cal-cell.header{font-weight:700;color:var(--muted);font-size:.65rem;cursor:default}
+.cal-cell.today{border:2px solid var(--blue);color:var(--blue);font-weight:700}
+.cal-cell.selected{background:var(--blue);color:#fff;font-weight:700}
+.cal-cell.past{color:var(--mgray);cursor:default}
+.panier-items{padding:.65rem 1.25rem;min-height:50px}
+.panier-empty{text-align:center;padding:1.25rem 0;color:var(--muted);font-size:.8rem}
+.panier-item{display:flex;justify-content:space-between;align-items:center;padding:6px 0;border-bottom:1px solid var(--lgray);font-size:.78rem;gap:6px}
+.panier-item:last-child{border-bottom:none}
+.panier-item-left{flex:1;min-width:0}
+.panier-item .item-name{color:var(--text);font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.panier-item .item-qty-row{display:flex;align-items:center;gap:5px;margin-top:3px}
+.panier-item .item-qty{color:var(--muted);font-size:.7rem}
+/* Contrôles inline dans le panier */
+.cart-qty-btn{width:20px;height:20px;border-radius:50%;border:1px solid var(--mgray);background:var(--lgray);cursor:pointer;font-size:.8rem;font-weight:700;color:var(--blue);display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s}
+.cart-qty-btn:hover{background:var(--blue);color:#fff;border-color:var(--blue)}
+.cart-remove-btn{width:20px;height:20px;border-radius:50%;border:1px solid rgba(229,48,48,.3);background:#FFF0F0;cursor:pointer;font-size:.8rem;color:#E53030;display:flex;align-items:center;justify-content:center;flex-shrink:0;transition:all .12s}
+.cart-remove-btn:hover{background:#E53030;color:#fff}
+.panier-item-right{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.item-price{font-family:'Raleway',sans-serif;font-weight:800;color:var(--blue);white-space:nowrap}
+
+.panier-footer{padding:.9rem 1.25rem;background:var(--off);border-top:1.5px solid var(--lgray)}
+.pass-discount{display:flex;align-items:center;gap:7px;margin-bottom:10px;font-size:.74rem;color:var(--green-dk);background:#F0F8E8;padding:7px 11px;border-radius:var(--rs);font-weight:600;border:1px solid #C8E8A0}
+.panier-total{display:flex;justify-content:space-between;align-items:center;margin-bottom:.9rem}
+.panier-total .lbl{font-family:'Raleway',sans-serif;font-weight:700;font-size:.9rem}
+.panier-total .amount{font-family:'Raleway',sans-serif;font-size:1.4rem;font-weight:900;color:var(--blue)}
+.checkout-btn{width:100%;padding:12px;background:var(--green);color:#fff;border:none;border-radius:var(--rs);font-family:'Raleway',sans-serif;font-size:.875rem;font-weight:800;cursor:pointer;transition:all .2s;display:flex;align-items:center;justify-content:center;gap:7px}
+.checkout-btn:hover:not(:disabled){background:var(--green-dk)}
+.checkout-btn:disabled{background:var(--mgray);cursor:not-allowed}
+
+/* ---- MODAL ---- */
+.modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:2000;align-items:center;justify-content:center}
+.modal-overlay.visible{display:flex}
+.modal{background:#fff;border-radius:18px;padding:2.25rem;max-width:440px;width:90%;text-align:center;box-shadow:0 24px 80px rgba(0,0,0,.28);border-top:5px solid var(--green)}
+.modal .icon{font-size:3rem;margin-bottom:.9rem}
+.modal h3{font-family:'Raleway',sans-serif;font-size:1.25rem;font-weight:900;color:var(--blue);margin-bottom:.4rem}
+.modal p{color:var(--muted);font-size:.83rem;margin-bottom:1.25rem}
+.modal-detail{background:var(--off);border-radius:var(--rs);padding:.9rem;text-align:left;font-size:.8rem;color:var(--text);line-height:2;margin-bottom:1.25rem;border:1px solid var(--lgray)}
+.modal-close{width:100%;padding:11px;background:var(--blue);color:#fff;border:none;border-radius:var(--rs);font-family:'Raleway',sans-serif;font-size:.875rem;font-weight:700;cursor:pointer}
+.modal-close:hover{background:var(--blue-lt)}
+
+/* ---- Leaflet tooltip ---- */
+.lf-tip{background:#fff!important;border:none!important;border-top:2px solid var(--green)!important;border-radius:5px!important;padding:2px 7px!important;font-size:9px!important;font-weight:700!important;color:#1A2B3C!important;font-family:'Open Sans',sans-serif!important;box-shadow:0 2px 8px rgba(0,0,0,.14)!important;white-space:nowrap!important}
+.lf-tip::before{display:none!important}
+
+/* ---- SCROLLBAR ---- */
+::-webkit-scrollbar{width:4px}
+::-webkit-scrollbar-thumb{background:var(--mgray);border-radius:3px}
+
+/* ---- ANIMATIONS ---- */
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:translateY(0)}}
+.place-card,.pass-card,.billet-card{animation:fadeUp .3s ease both}
+
+/* Zoom Leaflet à droite */
+.leaflet-control-zoom{margin-right:10px!important}
+.leaflet-right .leaflet-control-zoom{margin-right:10px}
+
+/* ============================================================
+   RESPONSIVE MOBILE  (≤ 700px)
+   ============================================================ */
+@media(max-width:700px){
+  nav{height:56px;padding:0 .75rem}
+  .nav-logo-sub{display:none}
+  .nav-tabs{display:none}
+  .nav-burger{display:flex}
+  .burger-menu{display:flex;top:56px}
+
+  /* MAP : carte pleine largeur */
+  .map-layout{display:block;height:calc(100vh - 56px);position:relative}
+  .map-area{height:100%;position:relative}
+
+  /* Sidebar drawer depuis la gauche */
+  .map-sidebar{
+    display:flex!important;flex-direction:column;
+    position:fixed;top:56px;left:0;bottom:0;
+    width:85vw;max-width:320px;z-index:900;
+    background:#fff;box-shadow:4px 0 24px rgba(0,0,0,.22);
+    transform:translateX(-100%);transition:transform .3s cubic-bezier(.4,0,.2,1);
+    overflow:hidden;
+  }
+  .map-sidebar.open{transform:translateX(0)}
+
+  /* Overlay derrière sidebar */
+  .sidebar-overlay{
+    display:none;position:fixed;inset:0;top:56px;
+    background:rgba(0,0,0,.40);z-index:850;
+  }
+  .sidebar-overlay.visible{display:block}
+
+  .detail-panel{max-height:65%}
+  .detail-stats{grid-template-columns:repeat(3,1fr)}
+
+  /* Pass page */
+  .pass-page{padding:1.25rem 1rem;height:calc(100vh - 56px);overflow-y:auto}
+  .page-title{font-size:1.4rem}
+  .pass-grid{grid-template-columns:1fr;gap:1rem}
+  .my-pass-qr{display:none}
+  .my-pass-details{gap:1rem}
+  .transport-grid{grid-template-columns:repeat(2,1fr)}
+  .avantages-grid{grid-template-columns:1fr}
+
+  .heberg-page{padding:1.25rem 1rem;height:calc(100vh - 56px);overflow-y:auto}
+  .heberg-grid{grid-template-columns:1fr}
+  .heberg-card-top{height:110px}
+
+  /* Billet */
+  .billet-page{padding:1.25rem 1rem;height:calc(100vh - 56px);overflow-y:auto}
+  .billet-layout{grid-template-columns:1fr;gap:0}
+  .panier{
+    position:fixed;bottom:0;left:0;right:0;
+    border-radius:16px 16px 0 0;
+    box-shadow:0 -4px 24px rgba(0,80,164,.20);
+    z-index:700;max-height:78vh;overflow-y:auto;
+    transform:translateY(100%);
+    transition:transform .35s cubic-bezier(.4,0,.2,1);
+  }
+  .panier.open{transform:translateY(0)}
+  .cart-fab{display:flex!important}
+}
+@media(min-width:701px){
+  .nav-burger{display:none!important}
+  .burger-menu{display:none!important}
+  .sidebar-overlay{display:none!important}
+  .cart-fab{display:none!important}
+}
+
+/* Bouton burger dans la nav — visible uniquement mobile */
+.nav-burger{
+  display:none;
+  flex-direction:column;justify-content:center;align-items:center;gap:5px;
+  width:40px;height:40px;
+  background:rgba(255,255,255,.15);border:1.5px solid rgba(255,255,255,.3);
+  border-radius:var(--rs);cursor:pointer;flex-shrink:0;
+  margin-left:8px;
+}
+.nav-burger span{
+  display:block;width:18px;height:2px;background:#fff;border-radius:2px;
+  transition:all .25s;
+}
+.nav-burger.open span:nth-child(1){transform:translateY(7px) rotate(45deg)}
+.nav-burger.open span:nth-child(2){opacity:0;transform:scaleX(0)}
+.nav-burger.open span:nth-child(3){transform:translateY(-7px) rotate(-45deg)}
+@media(max-width:700px){.nav-burger{display:flex}}
+
+/* FAB panier mobile */
+.cart-fab{display:none;position:fixed;bottom:calc(56px + 12px);right:14px;z-index:710;background:var(--green);color:#fff;border:none;border-radius:50px;padding:10px 16px;font-family:'Raleway',sans-serif;font-size:.82rem;font-weight:800;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.22);align-items:center;gap:7px}
+.cart-fab .fab-badge{background:#E53030;border-radius:10px;padding:1px 6px;font-size:.65rem;font-weight:800}
+
+/* Poignée drawer */
+.drawer-handle{display:none;width:40px;height:4px;background:var(--mgray);border-radius:2px;margin:.75rem auto .25rem;cursor:grab}
+@media(max-width:700px){.drawer-handle{display:block}}
+</style>
+</head>
+<body>
+
+<!-- ==================== NAV ==================== -->
+<nav>
+  <div class="nav-logo" onclick="showPage('map');closeBurgerMenu()">
+    <svg width="40" height="40" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <path d="M100 170 C100 170 20 120 20 65 C20 38 40 22 62 24 C78 26 92 38 100 52 C108 38 122 26 138 24 C160 22 180 38 180 65 C180 120 100 170 100 170Z" fill="#0050A4"/>
+      <path d="M100 52 C92 38 78 26 62 24 C40 22 20 38 20 65 C20 100 55 132 100 170" fill="none" stroke="#94C11F" stroke-width="12" stroke-linecap="round"/>
+      <path d="M100 170 C145 132 180 100 180 65 C180 38 160 22 138 24 C122 26 108 38 100 52" fill="none" stroke="#94C11F" stroke-width="12" stroke-linecap="round" opacity=".32"/>
+    </svg>
+    <div>
+      <div class="nav-logo-text">Hauts-de-<span>France</span></div>
+      <div class="nav-logo-sub">Tourisme</div>
+    </div>
+  </div>
+  <div class="nav-tabs">
+    <button class="nav-tab active" onclick="showPage('map')">🗺 Carte</button>
+    <button class="nav-tab" onclick="showPage('heberg')">🏨 Hébergements</button>
+    <button class="nav-tab" onclick="showPage('pass')">🎫 Pass Transport</button>
+    <button class="nav-tab" onclick="showPage('billet')">🎟 Billetterie <span class="badge" id="cart-badge">0</span></button>
+  </div>
+  <!-- Burger mobile -->
+  <button class="nav-burger" id="nav-burger" onclick="toggleBurgerMenu()" aria-label="Menu">
+    <span></span><span></span><span></span>
+  </button>
+</nav>
+
+<!-- Menu burger dropdown (mobile seulement) -->
+<div class="burger-menu" id="burger-menu">
+  <button class="burger-menu-item active" id="bmi-map" onclick="showPage('map');closeBurgerMenu()">
+    <span class="bmicon">🗺</span> Carte interactive
+  </button>
+  <!-- Hébergements avec sous-menu -->
+  <button class="burger-menu-item" id="bmi-heberg" onclick="toggleSubmenu()">
+    <span class="bmicon">🏨</span> Hébergements
+    <span class="bm-arrow">›</span>
+  </button>
+  <div class="burger-submenu" id="burger-submenu">
+    <button class="burger-submenu-item" id="bsi-all" onclick="showHeberg('all');closeBurgerMenu()">
+      <span class="bsicon">🏠</span> Tous les hébergements
+    </button>
+    <button class="burger-submenu-item" id="bsi-hotel" onclick="showHeberg('hotel');closeBurgerMenu()">
+      <span class="bsicon">🏨</span> Hôtels
+    </button>
+    <button class="burger-submenu-item" id="bsi-gite" onclick="showHeberg('gite');closeBurgerMenu()">
+      <span class="bsicon">🏡</span> Gîtes & Chambres d'hôtes
+    </button>
+    <button class="burger-submenu-item" id="bsi-airbnb" onclick="showHeberg('airbnb');closeBurgerMenu()">
+      <span class="bsicon">🛋</span> Locations Airbnb
+    </button>
+  </div>
+  <button class="burger-menu-item" id="bmi-pass" onclick="showPage('pass');closeBurgerMenu()">
+    <span class="bmicon">🎫</span> Pass Transport
+  </button>
+  <button class="burger-menu-item" id="bmi-billet" onclick="showPage('billet');closeBurgerMenu()">
+    <span class="bmicon">🎟</span> Billetterie
+    <span class="bmbadge" id="bmbadge">0</span>
+  </button>
+  <button class="burger-menu-item" id="bmi-lieux" onclick="openLieuxFromMenu()">
+    <span class="bmicon">📍</span> Lieux touristiques
+  </button>
+</div>
+<!-- Overlay burger menu -->
+<div id="burger-overlay" style="display:none;position:fixed;inset:0;top:56px;z-index:998;background:transparent" onclick="closeBurgerMenu()"></div>
+
+<!-- ==================== PAGE HÉBERGEMENTS ==================== -->
+<div id="page-heberg" class="page">
+  <div class="heberg-page">
+    <h1 class="page-title">🏨 Hébergements</h1>
+    <p class="page-subtitle">Trouvez votre hébergement idéal en Hauts-de-France — hôtels, gîtes et locations.</p>
+    <div class="heberg-filters">
+      <button class="hfilter-btn active" data-hfilter="all"    onclick="filterHeberg('all')">🏠 Tous</button>
+      <button class="hfilter-btn" data-hfilter="hotel"  onclick="filterHeberg('hotel')">🏨 Hôtels</button>
+      <button class="hfilter-btn" data-hfilter="gite"   onclick="filterHeberg('gite')">🏡 Gîtes &amp; Chambres d'hôtes</button>
+      <button class="hfilter-btn" data-hfilter="airbnb" onclick="filterHeberg('airbnb')">🛋 Airbnb &amp; Locations</button>
+    </div>
+    <div class="heberg-grid" id="heberg-grid"></div>
+  </div>
+</div>
+
+<!-- ==================== PAGE CARTE ==================== -->
+<div id="page-map" class="page active">
+  <!-- Overlay fond sombre derrière sidebar mobile -->
+  <div class="sidebar-overlay" id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <div class="map-layout">
+    <div class="map-sidebar" id="map-sidebar">
+      <div class="sidebar-header">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:.6rem">
+          <h2 style="margin:0">🏛 Lieux touristiques</h2>
+          <button onclick="closeSidebar()" style="background:rgba(255,255,255,.18);border:none;color:#fff;border-radius:6px;padding:4px 10px;cursor:pointer;font-size:.85rem;font-weight:700">✕</button>
+        </div>
+        <div class="filter-row" id="filter-row">
+          <button class="filter-btn active" data-filter="all"         onclick="filterPlaces('all')">Tous</button>
+          <button class="filter-btn" data-filter="culture"    onclick="filterPlaces('culture')">🎨 Culture</button>
+          <button class="filter-btn" data-filter="histoire"   onclick="filterPlaces('histoire')">⚔️ Histoire</button>
+          <button class="filter-btn" data-filter="nature"     onclick="filterPlaces('nature')">🌿 Nature</button>
+          <button class="filter-btn" data-filter="gastronomie"onclick="filterPlaces('gastronomie')">🍽 Gastro</button>
+        </div>
+        <div class="search-box">
+          <span style="opacity:.5">🔍</span>
+          <input type="text" id="search-input" placeholder="Rechercher un lieu..." oninput="searchPlaces()">
+        </div>
+      </div>
+      <div class="place-list" id="place-list"></div>
+    </div>
+
+    <div class="map-area">
+      <div id="leaflet-map"></div>
+      <div class="detail-panel" id="detail-panel">
+        <div class="detail-header">
+          <div><div class="detail-title" id="dp-title"></div><div class="detail-subtitle" id="dp-subtitle"></div></div>
+          <button class="close-btn" onclick="closeDetail()">✕</button>
+        </div>
+        <div class="detail-stats" id="dp-stats"></div>
+        <div class="detail-actions">
+          <a class="web-btn" id="dp-web" href="#" target="_blank" rel="noopener" style="display:none">
+            🌐 <span>Site officiel</span> — <span class="web-domain"></span> ↗
+          </a>
+          <button class="book-btn" id="dp-book" onclick="bookFromDetail()">🎟 Réserver des billets</button>
+        </div>
+      </div>
+      <div class="map-legend">
+        <div class="legend-ttl">Légende</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#0050A4">C</span>Culture</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#F5A623">H</span>Histoire</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#94C11F">N</span>Nature</div>
+        <div class="legend-item"><span class="legend-pin" style="background:#E53030">G</span>Gastronomie</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE PASS ==================== -->
+<div id="page-pass" class="page">
+  <div class="pass-page">
+    <h1 class="page-title">🎫 Pass Transport Hauts-de-France</h1>
+    <p class="page-subtitle">Voyagez librement en région — train, bus, vélo et plus.</p>
+
+    <div class="my-pass" id="my-pass" style="display:none">
+      <div class="my-pass-label">Mon pass actif</div>
+      <div class="my-pass-title" id="mp-name">—</div>
+      <div class="my-pass-details">
+        <div class="my-pass-detail"><div class="lbl">Titulaire</div><div class="val">Marie Dupont</div></div>
+        <div class="my-pass-detail"><div class="lbl">Validité</div><div class="val" id="mp-validity">—</div></div>
+        <div class="my-pass-detail"><div class="lbl">N° Pass</div><div class="val">HDF-2024-7842</div></div>
+      </div>
+      <div class="my-pass-qr">
+        <svg width="48" height="48" viewBox="0 0 7 7">
+          <rect x="0" y="0" width="3" height="3" fill="#0050A4"/><rect x="4" y="0" width="3" height="3" fill="#0050A4"/>
+          <rect x="0" y="4" width="3" height="3" fill="#0050A4"/><rect x="1" y="1" width="1" height="1" fill="white"/>
+          <rect x="5" y="1" width="1" height="1" fill="white"/><rect x="1" y="5" width="1" height="1" fill="white"/>
+          <rect x="3" y="2" width="1" height="1" fill="#94C11F"/><rect x="4" y="4" width="1" height="1" fill="#94C11F"/>
+          <rect x="5" y="5" width="2" height="1" fill="#0050A4"/><rect x="6" y="3" width="1" height="2" fill="#0050A4"/>
+        </svg>
+      </div>
+    </div>
+
+    <div class="section-title" style="margin-bottom:1rem">Choisissez votre pass</div>
+    <div class="pass-grid">
+      <div class="pass-card" id="pass-decouverte" onclick="selectPass('decouverte')">
+        <div class="pass-stripe"></div>
+        <div class="pass-header">
+          <div class="pass-name">🌟 Pass Découverte</div>
+          <div class="pass-desc">Idéal pour un week-end en Hauts-de-France</div>
+          <div class="pass-price"><span class="amount">29€</span><span class="period">/ 48 heures</span></div>
+        </div>
+        <ul class="pass-features">
+          <li><span class="feat-ok">✓</span> Bus &amp; car régionaux illimités</li>
+          <li><span class="feat-ok">✓</span> TER zones 1-2 (week-end)</li>
+          <li><span class="feat-no">—</span> TGV (non inclus)</li>
+          <li><span class="feat-ok">✓</span> Vélos en libre service</li>
+          <li><span class="feat-no">—</span> Réductions musées</li>
+          <li><span class="feat-no">—</span> Navette aéroport</li>
+        </ul>
+        <button class="pass-select-btn">Choisir ce pass</button>
+      </div>
+      <div class="pass-card popular" id="pass-explorer" onclick="selectPass('explorer')">
+        <div class="pass-badge">⭐ Populaire</div>
+        <div class="pass-stripe"></div>
+        <div class="pass-header">
+          <div class="pass-name">🗺 Pass Explorer</div>
+          <div class="pass-desc">La formule complète pour explorer la région</div>
+          <div class="pass-price"><span class="amount">59€</span><span class="period">/ 7 jours</span></div>
+        </div>
+        <ul class="pass-features">
+          <li><span class="feat-ok">✓</span> Bus &amp; car régionaux illimités</li>
+          <li><span class="feat-ok">✓</span> TER toutes zones</li>
+          <li><span class="feat-ok">✓</span> -30% sur TGV</li>
+          <li><span class="feat-ok">✓</span> Vélos &amp; trottinettes</li>
+          <li><span class="feat-ok">✓</span> -20% musées &amp; attractions</li>
+          <li><span class="feat-no">—</span> Navette aéroport</li>
+        </ul>
+        <button class="pass-select-btn">Choisir ce pass</button>
+      </div>
+      <div class="pass-card" id="pass-prestige" onclick="selectPass('prestige')">
+        <div class="pass-stripe"></div>
+        <div class="pass-header">
+          <div class="pass-name">👑 Pass Prestige</div>
+          <div class="pass-desc">L'expérience touristique premium sans limites</div>
+          <div class="pass-price"><span class="amount">119€</span><span class="period">/ 30 jours</span></div>
+        </div>
+        <ul class="pass-features">
+          <li><span class="feat-ok">✓</span> Bus &amp; car régionaux illimités</li>
+          <li><span class="feat-ok">✓</span> TER toutes zones illimité</li>
+          <li><span class="feat-ok">✓</span> TGV Lille ↔ Paris inclus</li>
+          <li><span class="feat-ok">✓</span> Vélos, trottinettes, scooters</li>
+          <li><span class="feat-ok">✓</span> Entrées musées illimitées</li>
+          <li><span class="feat-ok">✓</span> Navette aéroport incluse</li>
+        </ul>
+        <button class="pass-select-btn">Choisir ce pass</button>
+      </div>
+    </div>
+
+    <div class="section-title">🚉 Réseaux de transport couverts</div>
+    <div class="transport-grid">
+      <a class="transport-card" href="https://www.hautsdefrance-mobilites.fr" target="_blank" rel="noopener">
+        <div class="t-icon">🚆</div>
+        <div class="t-name">TER Hauts-de-France</div>
+        <div class="t-info">140+ gares desservies</div>
+        <div class="t-link">hautsdefrance-mobilites.fr ↗</div>
+      </a>
+      <a class="transport-card" href="https://www.hautsdefrance-mobilites.fr/me-deplacer/lignes-cars-region" target="_blank" rel="noopener">
+        <div class="t-icon">🚌</div>
+        <div class="t-name">Cars régionaux</div>
+        <div class="t-info">400+ lignes</div>
+        <div class="t-link">Cars région ↗</div>
+      </a>
+      <a class="transport-card" href="https://www.ilevia.fr" target="_blank" rel="noopener">
+        <div class="t-icon">🚇</div>
+        <div class="t-name">Métro / Bus Lille</div>
+        <div class="t-info">Ilévia — 2 lignes metro</div>
+        <div class="t-link">ilevia.fr ↗</div>
+      </a>
+      <a class="transport-card" href="https://www.vlille.fr" target="_blank" rel="noopener">
+        <div class="t-icon">🚲</div>
+        <div class="t-name">V'Lille</div>
+        <div class="t-info">200+ stations vélo</div>
+        <div class="t-link">vlille.fr ↗</div>
+      </a>
+    </div>
+
+    <div class="section-title" style="margin-top:1.5rem">🎁 Avantages partenaires</div>
+    <div class="avantages-grid">
+      <div class="avantage-card"><div class="av-icon">🏛</div><div class="av-name">Musées nationaux</div><div class="av-desc">Louvre-Lens, LaM, Beaux-Arts de Lille — jusqu'à -50%</div></div>
+      <div class="avantage-card"><div class="av-icon">🏨</div><div class="av-name">Hôtels partenaires</div><div class="av-desc">-15% dans 80+ hôtels sélectionnés en région</div></div>
+      <div class="avantage-card"><div class="av-icon">🍺</div><div class="av-name">Gastronomie</div><div class="av-desc">Menu dégustation offert dans 30+ brasseries partenaires</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== PAGE BILLETTERIE ==================== -->
+<div id="page-billet" class="page">
+  <div class="billet-page">
+    <h1 class="page-title">🎟 Billetterie en ligne</h1>
+    <p class="page-subtitle">Réservez vos billets et choisissez votre date de visite.</p>
+    <div class="billet-layout">
+      <div>
+        <div class="billet-filters">
+          <button class="bfilter-btn active" data-bfilter="all"         onclick="filterBillets('all')">Tous</button>
+          <button class="bfilter-btn" data-bfilter="culture"    onclick="filterBillets('culture')">🎨 Culture</button>
+          <button class="bfilter-btn" data-bfilter="histoire"   onclick="filterBillets('histoire')">⚔️ Histoire</button>
+          <button class="bfilter-btn" data-bfilter="nature"     onclick="filterBillets('nature')">🌿 Nature</button>
+          <button class="bfilter-btn" data-bfilter="gastronomie"onclick="filterBillets('gastronomie')">🍽 Gastro</button>
+        </div>
+        <div class="billet-list" id="billet-list"></div>
+      </div>
+
+      <!-- PANIER -->
+      <div class="panier" id="panier">
+        <div class="drawer-handle"></div>
+        <div class="panier-header">
+          <div>
+            <h3>🛒 Mon panier</h3>
+            <div class="panier-count" id="panier-count">0 billet(s)</div>
+          </div>
+          <div class="panier-header-right">
+            <button class="vider-btn" id="vider-btn" onclick="viderPanier()" disabled>🗑 Vider</button>
+          </div>
+        </div>
+        <div class="cal-wrap">
+          <div class="cal-label">📅 Date de visite</div>
+          <div class="cal-title-row">
+            <button class="cal-nav" onclick="prevMonth()">‹</button>
+            <span class="cal-month" id="cal-title"></span>
+            <button class="cal-nav" onclick="nextMonth()">›</button>
+          </div>
+          <div class="cal-grid" id="calendar"></div>
+          <div style="font-size:.68rem;color:var(--muted);margin-top:4px" id="selected-date-label">Aucune date sélectionnée</div>
+        </div>
+        <div class="panier-items" id="panier-items">
+          <div class="panier-empty">Votre panier est vide</div>
+        </div>
+        <div class="panier-footer">
+          <div class="pass-discount" id="pass-discount" style="display:none">🎫 Réduction Pass appliquée (-20%)</div>
+          <div class="panier-total"><span class="lbl">Total</span><span class="amount" id="total-amount">0,00 €</span></div>
+          <button class="checkout-btn" id="checkout-btn" onclick="checkout()" disabled>💳 Passer la commande</button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- FAB panier mobile -->
+<button class="cart-fab" id="cart-fab" onclick="togglePanier()">
+  🛒 Panier <span class="fab-badge" id="fab-badge" style="display:none">0</span>
+</button>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal">
+  <div class="modal">
+    <div class="icon">🎉</div>
+    <h3>Commande confirmée !</h3>
+    <p>Vos billets ont été envoyés par e-mail.<br>Présentez le QR code à l'entrée.</p>
+    <div class="modal-detail" id="modal-detail"></div>
+    <button class="modal-close" onclick="closeModal()">Parfait, merci ! ✓</button>
+  </div>
+</div>
+
+<!-- NAV MOBILE BAS -->
+<nav class="mobile-nav">
+  <div class="mobile-nav-tabs">
+    <button class="mobile-tab active" id="mtab-map" onclick="showPage('map')">
+      <span class="micon">🗺</span>Carte
+    </button>
+    <button class="mobile-tab" id="mtab-pass" onclick="showPage('pass')">
+      <span class="micon">🎫</span>Pass
+    </button>
+    <button class="mobile-tab" id="mtab-billet" onclick="showPage('billet')">
+      <span class="micon">🎟</span>Billets
+      <span class="mobile-badge" id="mbadge">0</span>
+    </button>
+  </div>
+</nav>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+/* ============================================================
+   DONNÉES
+   ============================================================ */
+const places=[
+  // --- CULTURE ---
+  {id:1, name:"Louvre-Lens",                  cat:"culture",    icon:"🏛",desc:"Antenne du musée du Louvre, chefs-d'œuvre de l'Antiquité à nos jours",         city:"Lens",               prix:"10€",    duree:"3h",      lat:50.4317,lng:2.8256, price:10, web:"https://www.louvrelens.fr"},
+  {id:2, name:"LaM – Villeneuve d'Ascq",      cat:"culture",    icon:"🎨",desc:"Musée d'Art Moderne et d'Art Brut de Lille Métropole, collection unique",       city:"Villeneuve d'Ascq",  prix:"8€",     duree:"2h",      lat:50.6189,lng:3.1432, price:8,  web:"https://www.musee-lam.fr"},
+  {id:3, name:"Palais des Beaux-Arts",        cat:"culture",    icon:"🖼",desc:"Deuxième musée de France, collection européenne du Moyen Âge au XXe siècle",    city:"Lille",              prix:"7€",     duree:"2h30",    lat:50.6362,lng:3.0612, price:7,  web:"https://www.pba.lille.fr"},
+  {id:4, name:"Cité des Électriciens",        cat:"culture",    icon:"💡",desc:"Coron restauré, mémoire de la vie ouvrière minière du Bassin minier",           city:"Bruay-la-Buissière", prix:"5€",     duree:"1h30",    lat:50.4866,lng:2.5405, price:5,  web:"https://www.citesdeselectriciens.fr"},
+  {id:5, name:"MUBA Eugène Leroy",            cat:"culture",    icon:"🖌",desc:"Musée des Beaux-Arts de Tourcoing, peinture moderne et contemporaine",          city:"Tourcoing",          prix:"6€",     duree:"1h30",    lat:50.7215,lng:3.1586, price:6,  web:"https://www.muba-tourcoing.fr"},
+  {id:6, name:"Musée de Flandre",             cat:"culture",    icon:"🏺",desc:"Art flamand et patrimoine de la Flandre française, dans un château du XVIIe",   city:"Cassel",             prix:"5€",     duree:"1h30",    lat:50.7981,lng:2.4897, price:5,  web:"https://www.museesdeflandre.com"},
+  {id:7, name:"Musée Jules Verne",            cat:"culture",    icon:"🚀",desc:"Hommage à l'illustre auteur amiénois, manuscrits et objets personnels",         city:"Amiens",             prix:"5€",     duree:"1h",      lat:49.8969,lng:2.3089, price:5,  web:"https://www.amiens.fr/Culture/Musees-archives/Maison-de-Jules-Verne"},
+  {id:8, name:"Musée de la Piscine",          cat:"culture",    icon:"🏊",desc:"Art déco exceptionnel dans une ancienne piscine municipale des années 1930",    city:"Roubaix",            prix:"7€",     duree:"2h",      lat:50.6897,lng:3.1769, price:7,  web:"https://www.roubaix-lapiscine.com"},
+
+  // --- HISTOIRE ---
+  {id:9, name:"Cathédrale d'Amiens",          cat:"histoire",   icon:"⛪",desc:"Plus grande cathédrale gothique de France, chef-d'œuvre de l'art médiéval",    city:"Amiens",             prix:"Gratuit",duree:"1h30",    lat:49.8942,lng:2.3017, price:0,  web:"https://www.cathedrale-amiens.fr"},
+  {id:10,name:"Beffroi de Lille",             cat:"histoire",   icon:"🏰",desc:"Symbole de la liberté communale flamande, classé UNESCO depuis 2005",           city:"Lille",              prix:"5€",     duree:"1h",      lat:50.6385,lng:3.0634, price:5,  web:"https://www.lilletourism.com"},
+  {id:11,name:"Mémorial Bataille de la Somme",cat:"histoire",   icon:"⚔️",desc:"Mémorial émouvant dédié aux soldats de la Grande Guerre 1914-1918",            city:"Albert",             prix:"9€",     duree:"2h30",    lat:50.0016,lng:2.6516, price:9,  web:"https://www.musee-somme-1916.eu"},
+  {id:12,name:"Château de Pierrefonds",       cat:"histoire",   icon:"🏯",desc:"Château médiéval restauré par Viollet-le-Duc, décor de la série Merlin",       city:"Pierrefonds",        prix:"12€",    duree:"2h",      lat:49.3508,lng:2.9791, price:12, web:"https://pierrefonds.monuments-nationaux.fr"},
+  {id:13,name:"Beffroi de Boulogne",          cat:"histoire",   icon:"🗼",desc:"Ancienne tour du château comtal du XIIIe siècle, vue panoramique sur la mer",   city:"Boulogne-sur-Mer",   prix:"4€",     duree:"45min",   lat:50.7254,lng:1.6138, price:4,  web:"https://www.boulognessurmer-tourisme.com"},
+  {id:14,name:"Citadelle de Lille",           cat:"histoire",   icon:"🛡",desc:"Chef-d'œuvre de Vauban, forteresse pentagonale du XVIIe siècle toujours militaire",city:"Lille",            prix:"Gratuit",duree:"1h",      lat:50.6416,lng:3.0511, price:0,  web:"https://www.lilletourism.com"},
+  {id:15,name:"Anneau de la Mémoire",         cat:"histoire",   icon:"🕊",desc:"Mémorial de la Grande Guerre listant 580 000 combattants de 40 nations",       city:"Notre-Dame-de-Lorette",prix:"Gratuit",duree:"1h",     lat:50.3997,lng:2.7238, price:0,  web:"https://www.anneau-de-la-memoire.fr"},
+  {id:16,name:"Château de Chantilly",         cat:"histoire",   icon:"🏰",desc:"Château Renaissance entouré de douves, musée Condé et écuries royales",        city:"Chantilly",          prix:"15€",    duree:"3h",      lat:49.1935,lng:2.4844, price:15, web:"https://www.domainedechantilly.com"},
+
+  // --- NATURE ---
+  {id:17,name:"Baie de Somme",                cat:"nature",     icon:"🌊",desc:"Site Ramsar d'exception : phoques, oiseaux migrateurs et lumières uniques",     city:"Le Crotoy",          prix:"Gratuit",duree:"Journée", lat:50.2150,lng:1.6267, price:0,  web:"https://www.baiedesomme.fr"},
+  {id:18,name:"Cap Gris-Nez",                 cat:"nature",     icon:"🌅",desc:"Falaises calcaires à 33 km des côtes anglaises, panorama sur la Manche",       city:"Audinghen",          prix:"Gratuit",duree:"2h",      lat:50.8693,lng:1.5797, price:0,  web:"https://www.tourisme-calais.fr"},
+  {id:19,name:"Parc Naturel Avesnois",        cat:"nature",     icon:"🌳",desc:"Bocages, forêts, vergers — la Belgique française, terre de lait et de bières", city:"Avesnois",           prix:"Gratuit",duree:"Journée", lat:50.1500,lng:3.8500, price:0,  web:"https://www.parc-naturel-avesnois.fr"},
+  {id:20,name:"Forêt de Compiègne",           cat:"nature",     icon:"🌲",desc:"15 000 ha de forêt royale, sentiers équestres et clairière de l'Armistice",    city:"Compiègne",          prix:"Gratuit",duree:"Journée", lat:49.3754,lng:2.8960, price:0,  web:"https://www.foret-compiegne.fr"},
+  {id:21,name:"Réserve du Platier d'Oye",     cat:"nature",     icon:"🦆",desc:"Zone humide côtière, refuge pour 260 espèces d'oiseaux, accès libre",          city:"Oye-Plage",          prix:"Gratuit",duree:"2h",      lat:50.9702,lng:2.0577, price:0,  web:"https://www.espaces-naturels-regionaux.fr"},
+
+  // --- GASTRONOMIE ---
+  {id:22,name:"Abbaye de Vauclair",           cat:"gastronomie",icon:"🍺",desc:"Visite de l'abbaye cistercienne et dégustation des bières artisanales",        city:"Chamouille",         prix:"8€",     duree:"1h30",    lat:49.5040,lng:3.6800, price:8,  web:"https://www.abbaye-de-vauclair.fr"},
+  {id:23,name:"Estaminet Chez La Vieille",    cat:"gastronomie",icon:"🍽",desc:"Estaminet typiquement flamand, carbonnade, potjevleesch et bières régionales",  city:"Lille",              prix:"Gratuit",duree:"1h30",    lat:50.6326,lng:3.0631, price:0,  web:"https://www.chezlavieille.fr"},
+  {id:24,name:"Chocolaterie Méert",           cat:"gastronomie",icon:"🍫",desc:"Maison fondée en 1761, gaufres fourrées à la vanille de Madagascar",           city:"Lille",              prix:"Gratuit",duree:"45min",   lat:50.6369,lng:3.0651, price:0,  web:"https://www.meert.fr"},
+];
+const CAT_COLORS={culture:"#0050A4",histoire:"#F5A623",nature:"#94C11F",gastronomie:"#E53030"};
+const CAT_LETTERS={culture:"C",histoire:"H",nature:"N",gastronomie:"G"};
+
+let cart={},selectedDate=null;
+let calYear=new Date().getFullYear(),calMonth=new Date().getMonth();
+let selectedPass=null,currentFilter="all",currentBFilter="all",selectedPlaceId=null;
+let leafMap=null,leafMarkers={};
+
+/* ============================================================
+   CARTE LEAFLET
+   ============================================================ */
+function initMap(){
+  if(leafMap)return;
+  leafMap=L.map("leaflet-map",{center:[50.28,2.80],zoom:8,zoomControl:false});
+  L.control.zoom({position:'bottomright'}).addTo(leafMap);
+  L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",{
+    attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>',maxZoom:19
+  }).addTo(leafMap);
+
+  places.forEach(p=>{
+    const col=CAT_COLORS[p.cat]||"#0050A4";
+    const letter=CAT_LETTERS[p.cat]||"?";
+    const short=p.name.length>16?p.name.slice(0,16)+"…":p.name;
+    const svg=`<svg xmlns="http://www.w3.org/2000/svg" width="28" height="36" viewBox="0 0 28 36"><path d="M14 0C6.3 0 0 6.3 0 14c0 8 14 22 14 22s14-14 14-22C28 6.3 21.7 0 14 0z" fill="${col}" stroke="white" stroke-width="2"/><text x="14" y="15" text-anchor="middle" dominant-baseline="central" font-size="12" font-family="Arial,sans-serif" font-weight="bold" fill="white">${letter}</text></svg>`;
+    const icon=L.icon({
+      iconUrl:'data:image/svg+xml;charset=UTF-8,'+encodeURIComponent(svg),
+      iconSize:[28,36],iconAnchor:[14,36],popupAnchor:[0,-38]
+    });
+    leafMarkers[p.id]=L.marker([p.lat,p.lng],{icon,title:p.name})
+      .addTo(leafMap)
+      .bindTooltip(short,{permanent:true,direction:'bottom',offset:[0,4],className:'lf-tip',opacity:1})
+      .on('click',()=>selectPlace(p.id));
+  });
+}
+
+function renderPlaces(){
+  const list=document.getElementById("place-list");
+  const s=(document.getElementById("search-input").value||"").toLowerCase();
+  const filtered=places.filter(p=>
+    (currentFilter==="all"||p.cat===currentFilter)&&
+    (!s||p.name.toLowerCase().includes(s)||p.city.toLowerCase().includes(s))
+  );
+  const vis=new Set(filtered.map(p=>p.id));
+  if(leafMap)Object.entries(leafMarkers).forEach(([id,m])=>{
+    vis.has(+id)?(!leafMap.hasLayer(m)&&m.addTo(leafMap)):(leafMap.hasLayer(m)&&m.remove());
+  });
+  list.innerHTML="";
+  filtered.forEach((p,i)=>{
+    const d=document.createElement("div");
+    d.className="place-card"+(selectedPlaceId===p.id?" selected":"");
+    d.style.animationDelay=i*.04+"s";
+    d.onclick=()=>selectPlace(p.id);
+    d.innerHTML=`<div class="place-icon ${p.cat}">${p.icon}</div><div class="place-info"><h3>${p.name}</h3><p>${p.city} · ${p.duree}</p><div class="place-tags"><span class="tag ${p.cat}">${p.cat}</span><span class="tag ${p.price===0?"gratuit":"payant"}">${p.prix}</span></div></div>`;
+    list.appendChild(d);
+  });
+}
+
+function selectPlace(id){
+  selectedPlaceId=id;
+  const p=places.find(x=>x.id===id);if(!p)return;
+  if(leafMap)leafMap.flyTo([p.lat,p.lng],13,{duration:1});
+  closeSidebar();
+  renderPlaces();
+  document.getElementById("dp-title").textContent=p.name;
+  document.getElementById("dp-subtitle").textContent=`${p.icon} ${p.city} · ${p.desc}`;
+  document.getElementById("dp-stats").innerHTML=`
+    <div class="detail-stat"><div class="val">${p.prix}</div><div class="lbl">Entrée</div></div>
+    <div class="detail-stat"><div class="val">${p.duree}</div><div class="lbl">Durée</div></div>
+    <div class="detail-stat"><div class="val">${p.city}</div><div class="lbl">Ville</div></div>`;
+  // Bouton site web
+  const webBtn=document.getElementById("dp-web");
+  if(p.web){
+    webBtn.href=p.web;
+    webBtn.style.display="flex";
+    // Extraire domaine court pour l'affichage
+    const domain=p.web.replace(/https?:\/\/(www\.)?/,'').split('/')[0];
+    webBtn.querySelector(".web-domain").textContent=domain;
+  } else {
+    webBtn.style.display="none";
+  }
+  document.getElementById("dp-book").style.display=p.price>0?"flex":"none";
+  document.getElementById("dp-book").dataset.placeid=id;
+  document.getElementById("detail-panel").classList.add("visible");
+}
+
+function closeDetail(){
+  document.getElementById("detail-panel").classList.remove("visible");
+  selectedPlaceId=null;
+  if(leafMap)leafMap.flyTo([50.28,2.80],8,{duration:1});
+  renderPlaces();
+}
+function bookFromDetail(){
+  const id=+document.getElementById("dp-book").dataset.placeid;
+  closeDetail();showPage("billet");
+  setTimeout(()=>addToCart(id,1),300);
+}
+function filterPlaces(cat){
+  currentFilter=cat;
+  document.querySelectorAll("#filter-row .filter-btn").forEach(b=>b.classList.toggle("active",b.dataset.filter===cat));
+  renderPlaces();
+}
+function searchPlaces(){renderPlaces();}
+
+/* ============================================================
+   HÉBERGEMENTS
+   ============================================================ */
+const hebergements=[
+  // --- HÔTELS ---
+  {id:1,  type:"hotel", name:"Hermitage Gantois",       city:"Lille",           prix:"180€",desc:"Hôtel 5★ dans un hospice flamand du XVe siècle, spa et restaurant gastronomique.",   stars:5, icon:"🏛", web:"https://www.hermitage-gantois.com",    booking:"https://www.booking.com/hotel/fr/lhermitage-gantois.fr.html"},
+  {id:2,  type:"hotel", name:"Hôtel du Moulin",          city:"Le Touquet",      prix:"120€",desc:"Hôtel 4★ en bord de plage, piscine chauffée et accès direct aux dunes de sable.",    stars:4, icon:"🌊", web:"https://www.hoteldumoulin-letouquet.com",booking:"https://www.booking.com/searchresults.fr.html?ss=Le+Touquet"},
+  {id:3,  type:"hotel", name:"Auberge du Moulin Hideux", city:"Compiègne",       prix:"95€", desc:"Hôtel-restaurant 3★ en lisière de forêt, cuisine du terroir et chambres cosy.",      stars:3, icon:"🌲", web:"https://www.compiegne-tourisme.fr",     booking:"https://www.booking.com/searchresults.fr.html?ss=Compi%C3%A8gne"},
+  {id:4,  type:"hotel", name:"Grand Hôtel de l'Univers", city:"Arras",           prix:"110€",desc:"Hôtel 4★ sur la Grand'Place d'Arras, bâtisse historique du XVIIIe siècle.",          stars:4, icon:"🏰", web:"https://www.arras-tourisme.fr",         booking:"https://www.booking.com/searchresults.fr.html?ss=Arras"},
+  {id:5,  type:"hotel", name:"Château de Belesbat",      city:"Boutigny-sur-Essonne",prix:"150€",desc:"Hôtel 4★ en château XVIIe, parc de 250 ha, golf et piscine.",                 stars:4, icon:"🏯", web:"https://www.belesbat.com",              booking:"https://www.booking.com/hotel/fr/chateau-de-belesbat.fr.html"},
+  {id:6,  type:"hotel", name:"Best Western Euralille",   city:"Lille",           prix:"85€", desc:"Hôtel 3★ idéalement situé entre le centre historique et Euralille.",               stars:3, icon:"🏙", web:"https://www.bestwestern.fr",            booking:"https://www.booking.com/searchresults.fr.html?ss=Lille+euralille"},
+
+  // --- GÎTES & CHAMBRES D'HÔTES ---
+  {id:7,  type:"gite",  name:"La Ferme du Moulin Vert",  city:"Crécy-en-Ponthieu",prix:"75€",desc:"Gîte 6 pers. en ferme picarde restaurée, face à la forêt de Crécy, vélos à dispo.",stars:0, icon:"🌻", web:"https://www.gites-de-france.com",       booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:8,  type:"gite",  name:"Chambre d'hôtes Côte d'Opale",city:"Wimereux",     prix:"65€",desc:"Chambre d'hôtes vue mer, petit-déjeuner maison, accès plage à 200m.",               stars:0, icon:"🌅", web:"https://www.tourisme-opalecoast.com",   booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:9,  type:"gite",  name:"Le Logis des Cèdres",       city:"Chantilly",       prix:"90€",desc:"Chambres d'hôtes dans demeure de caractère, à 5 min du château de Chantilly.",      stars:0, icon:"🌳", web:"https://www.domainedechantilly.com",    booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:10, type:"gite",  name:"Gîte de la Baie",           city:"Saint-Valery",    prix:"80€",desc:"Gîte 8 pers. face à la Baie de Somme, idéal pour observation des phoques.",         stars:0, icon:"🦭", web:"https://www.baiedesomme.fr",            booking:"https://www.gites-de-france.com/fr/search#/"},
+  {id:11, type:"gite",  name:"La Maison des Peintres",    city:"Montreuil-s-Mer", prix:"70€",desc:"Chambre d'hôtes dans cité médiévale, vue sur les remparts et la Canche.",           stars:0, icon:"🎨", web:"https://www.tourisme-montreuillois.com",booking:"https://www.gites-de-france.com/fr/search#/"},
+
+  // --- AIRBNB & LOCATIONS ---
+  {id:12, type:"airbnb",name:"Loft industriel Fives",     city:"Lille",           prix:"70€",desc:"Superbe loft dans l'ancien quartier industriel, design contemporain, 4 pers.",       stars:0, icon:"🏭", web:"https://www.airbnb.fr/s/Lille",         booking:"https://www.airbnb.fr/s/Lille--France/homes"},
+  {id:13, type:"airbnb",name:"Cabane dans les arbres",    city:"Forêt de Compiègne",prix:"95€",desc:"Nuit insolite en cabane perchée, petit-déjeuner en forêt, 2 pers.",              stars:0, icon:"🌲", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Compi%C3%A8gne--France/homes"},
+  {id:14, type:"airbnb",name:"Villa vue mer Cap Gris-Nez",city:"Audinghen",        prix:"140€",desc:"Villa 10 pers. face à la Manche, terrasse panoramique, idéale grandes familles.",  stars:0, icon:"🌊", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Cap-Gris-Nez--France/homes"},
+  {id:15, type:"airbnb",name:"Appartement Grand'Place",   city:"Arras",           prix:"65€",desc:"Appartement rénové en cœur de ville, vue sur les arcades du XVIIe siècle.",         stars:0, icon:"🏰", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Arras--France/homes"},
+  {id:16, type:"airbnb",name:"Maison de pêcheur",         city:"Le Crotoy",        prix:"85€",desc:"Authentique maison de pêcheur restaurée, à deux pas des marais et de la baie.",    stars:0, icon:"⚓", web:"https://www.airbnb.fr",                 booking:"https://www.airbnb.fr/s/Le-Crotoy--France/homes"},
+];
+
+let currentHFilter="all";
+
+function renderHeberg(){
+  const grid=document.getElementById("heberg-grid");
+  if(!grid)return;
+  const filtered=hebergements.filter(h=>currentHFilter==="all"||h.type===currentHFilter);
+  const typeLabel={hotel:"Hôtel",gite:"Gîte / Chambre d'hôtes",airbnb:"Airbnb / Location"};
+  const bgClass={hotel:"hotel-bg",gite:"gite-bg",airbnb:"airbnb-bg"};
+  grid.innerHTML="";
+  filtered.forEach((h,i)=>{
+    const stars=h.stars>0?"⭐".repeat(h.stars):"";
+    const div=document.createElement("div");
+    div.className="heberg-card";
+    div.style.animationDelay=i*.05+"s";
+    div.innerHTML=`
+      <div class="heberg-card-top ${bgClass[h.type]}">
+        <span>${h.icon}</span>
+        <span class="heberg-badge ${h.type}">${typeLabel[h.type]}</span>
+        ${stars?`<span class="heberg-stars">${stars}</span>`:""}
+      </div>
+      <div class="heberg-body">
+        <div class="heberg-name">${h.name}</div>
+        <div class="heberg-city">📍 ${h.city}</div>
+        <div class="heberg-desc">${h.desc}</div>
+      </div>
+      <div class="heberg-footer">
+        <div class="heberg-price">${h.prix}<span> / nuit</span></div>
+        <div class="heberg-actions">
+          <a class="heberg-btn secondary" href="${h.web}" target="_blank" rel="noopener">🌐 Site</a>
+          <a class="heberg-btn primary" href="${h.booking}" target="_blank" rel="noopener">📅 Réserver</a>
+        </div>
+      </div>`;
+    grid.appendChild(div);
+  });
+}
+
+function filterHeberg(type){
+  currentHFilter=type;
+  document.querySelectorAll(".hfilter-btn").forEach(b=>b.classList.toggle("active",b.dataset.hfilter===type));
+  // Màj sous-menu actif
+  ["all","hotel","gite","airbnb"].forEach(t=>{
+    const bsi=document.getElementById("bsi-"+t);
+    if(bsi)bsi.classList.toggle("active",t===type);
+  });
+  renderHeberg();
+}
+
+function showHeberg(type){
+  filterHeberg(type);
+  showPage("heberg");
+}
+
+let submenuOpen=false;
+function toggleSubmenu(){
+  submenuOpen=!submenuOpen;
+  document.getElementById("burger-submenu").classList.toggle("open",submenuOpen);
+  document.getElementById("bmi-heberg").classList.toggle("submenu-open",submenuOpen);
+}
+
+/* ============================================================
+   BURGER MENU
+   ============================================================ */
+let burgerOpen=false;
+function toggleBurgerMenu(){
+  burgerOpen=!burgerOpen;
+  document.getElementById("nav-burger").classList.toggle("open",burgerOpen);
+  document.getElementById("burger-menu").classList.toggle("open",burgerOpen);
+  document.getElementById("burger-overlay").style.display=burgerOpen?"block":"none";
+}
+function closeBurgerMenu(){
+  burgerOpen=false;
+  document.getElementById("nav-burger").classList.remove("open");
+  document.getElementById("burger-menu").classList.remove("open");
+  document.getElementById("burger-overlay").style.display="none";
+}
+function openLieuxFromMenu(){
+  closeBurgerMenu();
+  showPage('map');
+  setTimeout(()=>{ if(window.innerWidth<=700) toggleSidebar(); },150);
+}
+
+/* ============================================================
+   SIDEBAR LIEUX (mobile)
+   ============================================================ */
+let sidebarOpen=false;
+function toggleSidebar(){
+  sidebarOpen=!sidebarOpen;
+  document.getElementById("map-sidebar").classList.toggle("open",sidebarOpen);
+  document.getElementById("sidebar-overlay").classList.toggle("visible",sidebarOpen);
+}
+function closeSidebar(){
+  sidebarOpen=false;
+  document.getElementById("map-sidebar").classList.remove("open");
+  document.getElementById("sidebar-overlay").classList.remove("visible");
+}
+
+let panierOpen=false;
+function togglePanier(){
+  panierOpen=!panierOpen;
+  document.getElementById("panier").classList.toggle("open",panierOpen);
+}
+
+/* ============================================================
+   NAV
+   ============================================================ */
+function showPage(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+  const pages=["map","heberg","pass","billet"];
+  const tabs=document.querySelectorAll(".nav-tab");
+  pages.forEach((n,i)=>{
+    if(tabs[i])tabs[i].classList.toggle("active",n===name);
+    const bmi=document.getElementById("bmi-"+n);
+    if(bmi)bmi.classList.toggle("active",n===name);
+  });
+  document.getElementById("page-"+name).classList.add("active");
+  const fab=document.getElementById("cart-fab");
+  if(fab)fab.style.display=(name==="billet"&&window.innerWidth<=700)?"flex":"none";
+  if(name==="map")setTimeout(()=>{initMap();leafMap&&leafMap.invalidateSize();},100);
+  if(name==="heberg")renderHeberg();
+}
+
+/* ============================================================
+   PASS
+   ============================================================ */
+function selectPass(type){
+  selectedPass=type;
+  ["decouverte","explorer","prestige"].forEach(t=>document.getElementById("pass-"+t).classList.toggle("selected",t===type));
+  const names={decouverte:"Pass Découverte — 48h",explorer:"Pass Explorer — 7 jours",prestige:"Pass Prestige — 30 jours"};
+  const valid={decouverte:"48 heures",explorer:"7 jours",prestige:"30 jours"};
+  document.getElementById("my-pass").style.display="block";
+  document.getElementById("mp-name").textContent=names[type];
+  document.getElementById("mp-validity").textContent=valid[type];
+  document.getElementById("pass-discount").style.display=["explorer","prestige"].includes(type)?"flex":"none";
+  updateCart();
+}
+
+/* ============================================================
+   BILLETTERIE
+   ============================================================ */
+function renderBillets(){
+  const list=document.getElementById("billet-list");list.innerHTML="";
+  places.filter(p=>(currentBFilter==="all"||p.cat===currentBFilter)&&p.price>0).forEach((p,i)=>{
+    const qty=cart[p.id]||0;
+    const d=document.createElement("div");
+    d.className="billet-card";d.style.animationDelay=i*.05+"s";
+    d.innerHTML=`<div class="billet-stripe ${p.cat}"></div><div class="billet-content"><div class="billet-info"><h3>${p.icon} ${p.name}</h3><div class="lieu">📍 ${p.city} · ⏱ ${p.duree}</div></div><div class="billet-right"><div class="billet-price">${p.price}€<span class="per">/pers.</span></div><div class="qty-control"><button class="qty-btn" onclick="addToCart(${p.id},-1)">−</button><span class="qty-count" id="qty-${p.id}">${qty}</span><button class="qty-btn" onclick="addToCart(${p.id},1)">+</button></div></div></div>`;
+    list.appendChild(d);
+  });
+}
+function filterBillets(cat){
+  currentBFilter=cat;
+  document.querySelectorAll(".bfilter-btn").forEach(b=>b.classList.toggle("active",b.dataset.bfilter===cat));
+  renderBillets();
+}
+function addToCart(id,delta){
+  cart[id]=Math.max(0,(cart[id]||0)+delta);
+  if(!cart[id])delete cart[id];
+  const el=document.getElementById("qty-"+id);if(el)el.textContent=cart[id]||0;
+  updateCart();
+}
+function removeFromCart(id){
+  delete cart[id];
+  const el=document.getElementById("qty-"+id);if(el)el.textContent=0;
+  updateCart();
+}
+function viderPanier(){
+  cart={};
+  // Reset tous les compteurs de la liste billets
+  document.querySelectorAll(".qty-count").forEach(el=>{el.textContent="0";});
+  updateCart();
+}
+
+function updateCart(){
+  const entries=Object.entries(cart).filter(([,q])=>q>0);
+  const discount=["explorer","prestige"].includes(selectedPass)?0.8:1;
+  const badge=document.getElementById("cart-badge");
+  const bmbadge=document.getElementById("bmbadge");
+  const fabbadge=document.getElementById("fab-badge");
+  const btn=document.getElementById("checkout-btn");
+  const viderBtn=document.getElementById("vider-btn");
+  const setBadge=(el,n)=>{if(!el)return;el.textContent=n;el.style.display=n>0?"inline":"none"};
+
+  if(!entries.length){
+    document.getElementById("panier-items").innerHTML='<div class="panier-empty">Votre panier est vide</div>';
+    document.getElementById("total-amount").textContent="0,00 €";
+    document.getElementById("panier-count").textContent="0 billet(s)";
+    setBadge(badge,0);setBadge(bmbadge,0);setBadge(fabbadge,0);
+    btn.disabled=true;if(viderBtn)viderBtn.disabled=true;return;
+  }
+
+  let total=0,totalQty=0,html="";
+  entries.forEach(([id,qty])=>{
+    const p=places.find(x=>x.id==id);if(!p)return;
+    const sub=p.price*qty*discount;total+=sub;totalQty+=qty;
+    html+=`<div class="panier-item">
+      <div class="panier-item-left">
+        <div class="item-name">${p.icon} ${p.name}</div>
+        <div class="item-qty-row">
+          <button class="cart-qty-btn" onclick="addToCart(${p.id},-1)">−</button>
+          <span class="item-qty">${qty} × ${p.price}€${discount<1?' <span style="color:var(--green-dk);font-size:.68rem">(-20%)</span>':''}</span>
+          <button class="cart-qty-btn" onclick="addToCart(${p.id},1)">+</button>
+        </div>
+      </div>
+      <div class="panier-item-right">
+        <div class="item-price">${sub.toFixed(2)}€</div>
+        <button class="cart-remove-btn" onclick="removeFromCart(${p.id})" title="Supprimer">✕</button>
+      </div>
+    </div>`;
+  });
+
+  document.getElementById("panier-items").innerHTML=html;
+  document.getElementById("total-amount").textContent=total.toFixed(2).replace(".",",")+' €';
+  document.getElementById("panier-count").textContent=totalQty+" billet(s)";
+  setBadge(badge,totalQty);setBadge(bmbadge,totalQty);setBadge(fabbadge,totalQty);
+  btn.disabled=!selectedDate;if(viderBtn)viderBtn.disabled=false;
+}
+
+/* ============================================================
+   CALENDRIER
+   ============================================================ */
+function renderCalendar(){
+  const months=["Janvier","Février","Mars","Avril","Mai","Juin","Juillet","Août","Septembre","Octobre","Novembre","Décembre"];
+  document.getElementById("cal-title").textContent=months[calMonth]+" "+calYear;
+  const today=new Date();
+  let html=["L","M","M","J","V","S","D"].map(d=>`<div class="cal-cell header">${d}</div>`).join("");
+  const off=(new Date(calYear,calMonth,1).getDay()+6)%7;
+  for(let i=0;i<off;i++)html+="<div></div>";
+  const dmax=new Date(calYear,calMonth+1,0).getDate();
+  for(let d=1;d<=dmax;d++){
+    const date=new Date(calYear,calMonth,d);
+    const isT=date.toDateString()===today.toDateString();
+    const isP=date<today&&!isT;
+    const isS=selectedDate&&date.toDateString()===selectedDate.toDateString();
+    html+=`<div class="cal-cell${isS?" selected":isT?" today":isP?" past":""}"${!isP?` onclick="selectDate(${calYear},${calMonth},${d})"`:""}>${d}</div>`;
+  }
+  document.getElementById("calendar").innerHTML=html;
+}
+function selectDate(y,m,d){
+  selectedDate=new Date(y,m,d);
+  const mo=["jan.","fév.","mars","avr.","mai","juin","juil.","août","sep.","oct.","nov.","déc."];
+  document.getElementById("selected-date-label").textContent=`📅 Visite le ${d} ${mo[m]} ${y}`;
+  renderCalendar();updateCart();
+}
+function prevMonth(){if(--calMonth<0){calMonth=11;calYear--;}renderCalendar();}
+function nextMonth(){if(++calMonth>11){calMonth=0;calYear++;}renderCalendar();}
+
+/* ============================================================
+   COMMANDE
+   ============================================================ */
+function checkout(){
+  const entries=Object.entries(cart).filter(([,q])=>q>0);
+  if(!entries.length||!selectedDate)return;
+  const mo=["jan.","fév.","mars","avr.","mai","juin","juil.","août","sep.","oct.","nov.","déc."];
+  let detail=`<b>Date :</b> ${selectedDate.getDate()} ${mo[selectedDate.getMonth()]} ${selectedDate.getFullYear()}<br>`;
+  entries.forEach(([id,qty])=>{const p=places.find(x=>x.id==id);if(p)detail+=`${p.icon} <b>${p.name}</b> × ${qty}<br>`;});
+  document.getElementById("modal-detail").innerHTML=detail;
+  document.getElementById("modal").classList.add("visible");
+}
+function closeModal(){
+  document.getElementById("modal").classList.remove("visible");
+  viderPanier();
+  selectedDate=null;
+  document.getElementById("selected-date-label").textContent="Aucune date sélectionnée";
+  renderCalendar();
+}
+
+/* ============================================================
+   INIT
+   ============================================================ */
+initMap();
+renderPlaces();
+renderBillets();
+renderCalendar();
+</script>
+</body>
+</html>
